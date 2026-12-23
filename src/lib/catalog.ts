@@ -135,7 +135,7 @@ export async function getQuotations(): Promise<Quotation[]> {
   return sql<Quotation>(
     `select id, public_token, quote_number, service_id, service_name, category_name, selections,
             total::text as total, customer_name, customer_phone, customer_email, notes, terms,
-            created_at::text as created_at
+            items, accepted_at::text as accepted_at, created_at::text as created_at
      from quotations order by created_at desc`,
   );
 }
@@ -145,7 +145,7 @@ export async function getQuotationByToken(token: string): Promise<Quotation | nu
   const rows = await sql<Quotation>(
     `select id, public_token, quote_number, service_id, service_name, category_name, selections,
             total::text as total, customer_name, customer_phone, customer_email, notes, terms,
-            created_at::text as created_at
+            items, accepted_at::text as accepted_at, created_at::text as created_at
      from quotations where public_token = $1`,
     [token],
   );
@@ -157,7 +157,7 @@ export async function getQuotationById(id: number): Promise<Quotation | null> {
   const rows = await sql<Quotation>(
     `select id, public_token, quote_number, service_id, service_name, category_name, selections,
             total::text as total, customer_name, customer_phone, customer_email, notes, terms,
-            created_at::text as created_at
+            items, accepted_at::text as accepted_at, created_at::text as created_at
      from quotations where id = $1`,
     [id],
   );

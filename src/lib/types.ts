@@ -15,6 +15,22 @@ export type Settings = {
   map_lng: number;
   hours: string;
   quotation_terms: string;
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  branch_code: string;
+  account_type: string;
+  banking_note: string;
+};
+
+export type QuoteLine = {
+  serviceId: number;
+  serviceName: string;
+  categoryName: string;
+  quoteMode: QuoteMode;
+  selections: { question: string; choice: string; price: string }[];
+  total: string;
+  priced: boolean;
 };
 
 export type Category = {
@@ -85,6 +101,8 @@ export type Quotation = {
   customer_email: string;
   notes: string;
   terms: string;
+  items: QuoteLine[];
+  accepted_at: string | null;
   created_at: string;
 };
 
