@@ -16,6 +16,66 @@ export function startingPrice(service: Service): number {
   return base + minimums.reduce((sum, price) => sum + price, 0);
 }
 
+export type PricedQuoteLine = {
+  serviceId: number;
+  serviceName: string;
+  categoryName: string;
+  quoteMode: Service["quote_mode"];
+  selections: QuoteSelection[];
+  total: string;
+  priced: boolean;
+};
+
+export function priceQuoteItems(
+  services: Service[],
+  items: { serviceId: number; choiceIds: number[] }[],
+): { lines: PricedQuoteLine[]; total: number; hasUnpriced: boolean } {
+  if (items.length < 1) throw new Error("Choose at least one item.");
+  if (items.length > 12) throw new Error("Choose up to 12 items.");
+
+  const seen = new Set<number>();
+  const lines: PricedQuoteLine[] = [];
+  let total = 0;
+
+  for (const item of items) {
+    if (seen.has(item.serviceId)) throw new Error("Each item can be added once.");
+    seen.add(item.serviceId);
+    const service = services.find((entry) => entry.id === item.serviceId);
+    if (!service) throw new Error("One of the selected items is not available.");
+
+    if (service.quote_mode !== "instant") {
+      lines.push({
+        serviceId: service.id,
+        serviceName: service.name,
+        categoryName: service.category_name,
+        quoteMode: service.quote_mode,
+        selections: [],
+        total: "0.00",
+        priced: false,
+      });
+      continue;
+    }
+
+    const priced = calculateQuote(service, item.choiceIds);
+    total += priced.total;
+    lines.push({
+      serviceId: service.id,
+      serviceName: service.name,
+      categoryName: service.category_name,
+      quoteMode: service.quote_mode,
+      selections: priced.selections,
+      total: priced.total.toFixed(2),
+      priced: true,
+    });
+  }
+
+  return {
+    lines,
+    total: Math.round(total * 100) / 100,
+    hasUnpriced: lines.some((line) => !line.priced),
+  };
+}
+
 export function calculateQuote(service: Service, choiceIds: number[]): {
   total: number;
   selections: QuoteSelection[];

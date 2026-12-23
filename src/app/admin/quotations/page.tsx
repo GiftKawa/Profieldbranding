@@ -17,6 +17,7 @@ async function QuotationsAdmin() {
                 <p className="font-bold">{quote.quote_number} · {money(quote.total)}</p>
                 <p className="text-sm text-muted">{quote.customer_name} · {quote.customer_phone}</p>
                 <p className="text-sm text-muted">{quote.service_name} · {formatDate(quote.created_at)}</p>
+                <p className="text-sm font-bold">{quote.accepted_at ? "Accepted" : "Not accepted yet"}</p>
               </div>
               <Link href={`/quotations/${quote.public_token}`} className="btn btn-line min-h-10 text-sm">Open</Link>
             </div>

@@ -21,6 +21,12 @@ export function AdminSettings({ settings }: { settings: Settings }) {
     mapLng: String(settings.map_lng),
     hours: settings.hours,
     quotationTerms: settings.quotation_terms,
+    bankName: settings.bank_name ?? "",
+    accountName: settings.account_name ?? "",
+    accountNumber: settings.account_number ?? "",
+    branchCode: settings.branch_code ?? "",
+    accountType: settings.account_type ?? "",
+    bankingNote: settings.banking_note ?? "",
   });
   const [message, setMessage] = useState("");
 
@@ -54,6 +60,13 @@ export function AdminSettings({ settings }: { settings: Settings }) {
       </div>
       <label className="field">Opening hours<textarea rows={3} value={form.hours} onChange={(event) => setForm({ ...form, hours: event.target.value })} /></label>
       <label className="field">Quotation terms<textarea rows={4} value={form.quotationTerms} onChange={(event) => setForm({ ...form, quotationTerms: event.target.value })} /></label>
+      <p className="text-sm text-muted">Add the banking details customers should see when they download or accept a quotation. Leave these blank until the account details are agreed.</p>
+      <label className="field">Bank name<input value={form.bankName} onChange={(event) => setForm({ ...form, bankName: event.target.value })} /></label>
+      <label className="field">Account name<input value={form.accountName} onChange={(event) => setForm({ ...form, accountName: event.target.value })} /></label>
+      <label className="field">Account number<input value={form.accountNumber} onChange={(event) => setForm({ ...form, accountNumber: event.target.value })} /></label>
+      <label className="field">Branch code<input value={form.branchCode} onChange={(event) => setForm({ ...form, branchCode: event.target.value })} /></label>
+      <label className="field">Account type<input value={form.accountType} onChange={(event) => setForm({ ...form, accountType: event.target.value })} /></label>
+      <label className="field">Banking note<textarea rows={3} value={form.bankingNote} onChange={(event) => setForm({ ...form, bankingNote: event.target.value })} /></label>
       {message ? <p className="text-sm font-bold">{message}</p> : null}
       <button type="submit" className="btn btn-primary">Save settings</button>
     </form>
