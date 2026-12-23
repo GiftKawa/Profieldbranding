@@ -1,24 +1,59 @@
+import { readFileSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { PGlite } from "@electric-sql/pglite";
 import pg from "pg";
 
-const databaseUrl = process.env.DATABASE_URL?.trim() ?? "";
-const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 const cache = globalThis as unknown as { dbPool?: pg.Pool; dbLocal?: Promise<PGlite> };
+
+function databaseUrl(): string {
+  return (
+    process.env.DATABASE_URL?.trim() ||
+    process.env.POSTGRES_URL?.trim() ||
+    process.env.POSTGRES_PRISMA_URL?.trim() ||
+    ""
+  );
+}
+
+function usesSupabase(url: string): boolean {
+  return url.includes("supabase.co") || url.includes("pooler.supabase.com");
+}
+
+function withoutSslMode(url: string): string {
+  const parsed = new URL(url);
+  parsed.searchParams.delete("sslmode");
+  return parsed.toString();
+}
+
+function poolConfig(url: string): pg.PoolConfig {
+  const supabase = usesSupabase(url);
+  return {
+    connectionString: supabase ? withoutSslMode(url) : url,
+    max: process.env.VERCEL ? 1 : 5,
+    ssl: supabase
+      ? {
+          rejectUnauthorized: true,
+          ca: readFileSync(path.join(process.cwd(), "certs/supabase-prod-ca-2021.crt"), "utf8"),
+        }
+      : undefined,
+  };
+}
 
 export async function sql<T = Record<string, unknown>>(
   text: string,
   params: unknown[] = [],
 ): Promise<T[]> {
-  if (databaseUrl !== "") {
-    cache.dbPool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 });
+  const url = databaseUrl();
+  if (url !== "") {
+    cache.dbPool ??= new pg.Pool(poolConfig(url));
     return (await cache.dbPool.query(text, params)).rows as T[];
   }
   const building =
     process.env.npm_lifecycle_event === "build" || process.env.NEXT_PHASE === "phase-production-build";
-  if (published && !building) {
-    throw new Error("DATABASE_URL is not set: declare the database in cursor-app.json and publish again");
+  const published = (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
+  const hosted = (process.env.VERCEL?.trim() ?? "") !== "";
+  if (hosted || (published && !building)) {
+    throw new Error("DATABASE_URL is not set");
   }
   cache.dbLocal ??= startLocal().catch((error: unknown) => {
     cache.dbLocal = undefined;

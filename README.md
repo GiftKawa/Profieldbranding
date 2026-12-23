@@ -19,4 +19,4 @@ npm install
 npm run dev
 ```
 
-The app uses Postgres when `DATABASE_URL` is set. Locally it uses PGlite in `.pglite/`.
+The app uses Postgres when `DATABASE_URL` is set. On Vercel that connection is the Supabase database. Locally, with no database URL, it uses PGlite in `.pglite/`.

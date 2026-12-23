@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   serverExternalPackages: ["@electric-sql/pglite", "pg"],
+  outputFileTracingIncludes: {
+    "/*": ["./certs/supabase-prod-ca-2021.crt"],
+  },
   turbopack: {
     rules: {
       "*.css": {

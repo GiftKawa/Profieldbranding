@@ -1,7 +1,25 @@
 import { readdir, readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import pg from "pg";
 
-const url = process.env.DATABASE_URL?.trim() ?? "";
+function migrationUrl() {
+  return (
+    process.env.DATABASE_URL_UNPOOLED?.trim() ||
+    process.env.POSTGRES_URL_NON_POOLING?.trim() ||
+    process.env.DATABASE_URL?.trim() ||
+    process.env.POSTGRES_URL?.trim() ||
+    ""
+  );
+}
+
+function withoutSslMode(url) {
+  const parsed = new URL(url);
+  parsed.searchParams.delete("sslmode");
+  return parsed.toString();
+}
+
+const url = migrationUrl();
 const files = (await readdir("migrations").catch(() => []))
   .filter((file) => file.endsWith(".sql"))
   .sort();
@@ -11,7 +29,16 @@ if (url === "" || files.length === 0) {
   process.exit(0);
 }
 
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL_UNPOOLED?.trim() || url });
+const supabase = url.includes("supabase.co") || url.includes("pooler.supabase.com");
+const client = new pg.Client({
+  connectionString: supabase ? withoutSslMode(url) : url,
+  ssl: supabase
+    ? {
+        rejectUnauthorized: true,
+        ca: readFileSync(path.join(process.cwd(), "certs/supabase-prod-ca-2021.crt"), "utf8"),
+      }
+    : undefined,
+});
 await client.connect();
 try {
   await client.query("set lock_timeout = '60s'");
@@ -31,6 +58,9 @@ try {
       await client.query("rollback");
       throw error;
     }
+  }
+  if (files.every((file) => done.has(file))) {
+    console.log("migrate: already applied");
   }
 } finally {
   await client.end();
