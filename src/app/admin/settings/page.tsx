@@ -1,0 +1,24 @@
+import { AdminSettings } from "@/components/admin-settings";
+import { PageFrame } from "@/components/page-frame";
+import { getSettings } from "@/lib/catalog";
+
+async function SettingsAdmin() {
+  const settings = await getSettings();
+  return (
+    <main>
+      <h1 className="display text-3xl">Settings</h1>
+      <p className="mt-2 text-muted">Business details, quotation terms and contact information.</p>
+      <div className="mt-6">
+        <AdminSettings settings={settings} />
+      </div>
+    </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <PageFrame>
+      <SettingsAdmin />
+    </PageFrame>
+  );
+}

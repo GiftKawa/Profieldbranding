@@ -1,0 +1,50 @@
+import { PageFrame } from "@/components/page-frame";
+import { getSettings } from "@/lib/catalog";
+import { phoneHref, whatsappHref } from "@/lib/format";
+
+async function ContactPage() {
+  const settings = await getSettings();
+  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${settings.map_lng - 0.02}%2C${settings.map_lat - 0.015}%2C${settings.map_lng + 0.02}%2C${settings.map_lat + 0.015}&layer=mapnik&marker=${settings.map_lat}%2C${settings.map_lng}`;
+  const directions = `https://www.openstreetmap.org/directions?to=${settings.map_lat}%2C${settings.map_lng}`;
+
+  return (
+    <main className="wrap py-12">
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Contact</p>
+      <h1 className="display mt-2 text-4xl">Talk to Profield</h1>
+      <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="card space-y-4 p-5">
+          <div>
+            <p className="font-bold">WhatsApp</p>
+            <a href={whatsappHref(settings.whatsapp, "Hello Profield, I would like a quote.")}>{settings.phone}</a>
+          </div>
+          <div>
+            <p className="font-bold">Phone</p>
+            <p><a href={phoneHref(settings.phone)}>{settings.phone}</a></p>
+            {settings.phone_alt ? <p><a href={phoneHref(settings.phone_alt)}>{settings.phone_alt}</a></p> : null}
+          </div>
+          <div>
+            <p className="font-bold">Opening hours</p>
+            <p className="whitespace-pre-line text-sm leading-6 text-muted">{settings.hours}</p>
+          </div>
+          <div>
+            <p className="font-bold">Map and directions</p>
+            <p className="text-sm leading-6 text-muted">{settings.address}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{settings.directions}</p>
+            <a className="btn btn-line mt-4" href={directions} target="_blank" rel="noreferrer">Get directions</a>
+          </div>
+        </div>
+        <div className="overflow-hidden rounded-[22px] border border-line">
+          <iframe title="Map of Profield Branding" src={mapSrc} className="h-[420px] w-full border-0" loading="lazy" />
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <PageFrame>
+      <ContactPage />
+    </PageFrame>
+  );
+}
