@@ -1,0 +1,36 @@
+import Link from "next/link";
+import { PageFrame } from "@/components/page-frame";
+import { Photo } from "@/components/photo";
+import { getSettings } from "@/lib/catalog";
+
+async function AboutPage() {
+  const settings = await getSettings();
+  return (
+    <main className="wrap py-12">
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">About</p>
+      <h1 className="display mt-2 max-w-3xl text-4xl">Profield Branding in Jane Furse</h1>
+      <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
+        <div className="relative aspect-[16/10] overflow-hidden rounded-[22px]">
+          <Photo src="/images/about-team.jpg" alt="Print finishing at Profield" className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+        </div>
+        <div className="space-y-4 leading-7 text-ink-soft">
+          <p>{settings.about}</p>
+          <p>{settings.difference}</p>
+          <p>{settings.address}</p>
+          <div className="flex flex-wrap gap-3 pt-2">
+            <Link href="/quote" className="btn btn-primary">Get a Quote</Link>
+            <Link href="/contact" className="btn btn-line">Contact</Link>
+          </div>
+        </div>
+      </div>
+    </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <PageFrame>
+      <AboutPage />
+    </PageFrame>
+  );
+}

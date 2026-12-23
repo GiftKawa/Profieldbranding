@@ -1,0 +1,138 @@
+import Link from "next/link";
+import { PageFrame } from "@/components/page-frame";
+import { Photo } from "@/components/photo";
+import { getCategories, getPortfolio, getSettings } from "@/lib/catalog";
+import { phoneHref, whatsappHref } from "@/lib/format";
+
+async function HomePage() {
+  const [settings, categories, portfolio] = await Promise.all([
+    getSettings(),
+    getCategories(true),
+    getPortfolio(true),
+  ]);
+  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${settings.map_lng - 0.02}%2C${settings.map_lat - 0.015}%2C${settings.map_lng + 0.02}%2C${settings.map_lat + 0.015}&layer=mapnik&marker=${settings.map_lat}%2C${settings.map_lng}`;
+
+  return (
+    <main>
+      <section className="relative isolate min-h-[78vh] overflow-hidden bg-ink text-white">
+        <Photo src="/images/hero-workshop.jpg" alt="Printed banners and boards in a branding workshop" className="object-cover" priority sizes="100vw" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/30" />
+        <div className="wrap relative flex min-h-[78vh] flex-col justify-end py-16">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/70">Jane Furse</p>
+          <h1 className="display mt-3 max-w-3xl text-4xl leading-tight md:text-6xl">{settings.tagline}</h1>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/quote" className="btn btn-primary">Get a Quote</Link>
+            <Link href="/portfolio" className="btn btn-ghost">View Our Work</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap py-14">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Services</p>
+            <h2 className="display mt-1 text-3xl">What we print and brand</h2>
+          </div>
+          <Link href="/services" className="text-sm font-bold no-underline">All services</Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          {categories.map((category) => (
+            <Link key={category.id} href={`/services/${category.slug}`} className="card no-underline">
+              <div className="relative aspect-[4/3]">
+                <Photo src={category.image_path} alt={category.name} className="object-cover" />
+              </div>
+              <div className="p-3 md:p-4">
+                <h3 className="text-base font-bold md:text-lg">{category.name}</h3>
+                <p className="mt-1 hidden text-sm text-muted sm:block">{category.summary}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-paper-2 py-14">
+        <div className="wrap">
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">How it works</p>
+          <h2 className="display mt-1 text-3xl">Three steps to a quotation</h2>
+          <ol className="mt-8 grid gap-3 md:grid-cols-3">
+            {[
+              ["1", "Choose your service", "Pick a category, then the job you need printed or branded."],
+              ["2", "Provide your requirements", "Select the published options, or send a brief for custom work."],
+              ["3", "Get a quotation", "Download an instant quote, or wait for Profield to reply to your enquiry."],
+            ].map(([step, title, copy]) => (
+              <li key={step} className="card p-5">
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-sm font-bold text-white">{step}</span>
+                <h3 className="mt-4 text-lg font-bold">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted">{copy}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="wrap py-14">
+        <div className="mb-6 flex items-end justify-between gap-4">
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Portfolio</p>
+            <h2 className="display mt-1 text-3xl">Featured work</h2>
+          </div>
+          <Link href="/portfolio" className="text-sm font-bold no-underline">View Our Work</Link>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3">
+          {portfolio.slice(0, 6).map((item) => (
+            <figure key={item.id} className="card">
+              <div className="relative aspect-[4/3]">
+                <Photo src={item.image_path} alt={item.title} className="object-cover" />
+              </div>
+              <figcaption className="px-4 py-3 text-sm font-bold">{item.title}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="bg-ink py-14 text-white">
+        <div className="wrap grid items-center gap-8 md:grid-cols-2">
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[22px]">
+            <Photo src="/images/about-team.jpg" alt="Finishing a printed signboard" className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
+          </div>
+          <div>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-white/60">About Profield</p>
+            <h2 className="display mt-2 text-3xl">A local branding and print shop</h2>
+            <p className="mt-4 leading-7 text-white/80">{settings.about}</p>
+            <p className="mt-3 leading-7 text-white/80">{settings.difference}</p>
+            <Link href="/about" className="btn btn-ghost mt-6">About Profield</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap py-14">
+        <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Contact</p>
+        <h2 className="display mt-1 text-3xl">Visit, call or WhatsApp</h2>
+        <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="card p-5">
+            <p className="font-bold">WhatsApp and phone</p>
+            <p className="mt-2"><a href={whatsappHref(settings.whatsapp, "Hello Profield, I would like a quote.")}>WhatsApp {settings.phone}</a></p>
+            <p><a href={phoneHref(settings.phone)}>{settings.phone}</a></p>
+            {settings.phone_alt ? <p><a href={phoneHref(settings.phone_alt)}>{settings.phone_alt}</a></p> : null}
+            <p className="mt-5 font-bold">Opening hours</p>
+            <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted">{settings.hours}</p>
+            <p className="mt-5 font-bold">Directions</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{settings.address}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">{settings.directions}</p>
+          </div>
+          <div className="overflow-hidden rounded-[22px] border border-line">
+            <iframe title="Map of Profield Branding in Jane Furse" src={mapSrc} className="h-[360px] w-full border-0" loading="lazy" />
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default function Page() {
+  return (
+    <PageFrame>
+      <HomePage />
+    </PageFrame>
+  );
+}

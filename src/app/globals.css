@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #171411;
+  --ink-soft: #3d3832;
+  --paper: #f6f1e8;
+  --paper-2: #efe7da;
+  --card: #fffdf9;
+  --line: #e2d8c8;
+  --red: #c4162a;
+  --red-dark: #9d1021;
+  --muted: #6d655c;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-red: var(--red);
+  --color-red-dark: var(--red-dark);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-fraunces);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; overflow-x: clip; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-manrope), sans-serif;
+}
+
+a { text-decoration-thickness: 1px; }
+
+img { max-width: 100%; }
+
+.card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.display {
+  font-family: var(--font-fraunces), serif;
+}
+
+.wrap {
+  width: min(1120px, calc(100% - 32px));
+  margin-inline: auto;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--red);
+  color: white;
+}
+
+.btn-primary:hover { background: var(--red-dark); }
+
+.btn-ghost {
+  background: transparent;
+  color: white;
+  border-color: rgba(255,255,255,0.45);
+}
+
+.btn-ink {
+  background: var(--ink);
+  color: white;
+}
+
+.btn-line {
+  background: white;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 500;
+  background: white;
+  color: var(--ink);
+}
+
+.muted { color: var(--muted); }
+
+@media print {
+  header, footer, .no-print, .mobile-quote { display: none !important; }
+  body { background: white; }
+  .quote-sheet { box-shadow: none !important; border: 0 !important; }
+}
