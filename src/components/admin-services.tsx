@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Category, Service } from "@/lib/types";
 
 type DraftChoice = { label: string; priceDelta: string };
@@ -15,7 +15,7 @@ function blank(categories: Category[]) {
     slug: "",
     description: "",
     imagePath: "/images/cat-printing.jpg",
-    quoteMode: "enquiry" as "instant" | "enquiry",
+    quoteMode: "instant" as "instant" | "enquiry",
     basePrice: "0",
     published: false,
     sortOrder: 1,
@@ -25,10 +25,18 @@ function blank(categories: Category[]) {
 
 export function AdminServices({ categories, services }: { categories: Category[]; services: Service[] }) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [form, setForm] = useState(() => blank(categories));
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+
+  function showForm() {
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 
   function edit(service: Service) {
+    setError("");
+    setStatus("");
     setForm({
       id: service.id,
       categoryId: service.category_id,
@@ -46,6 +54,7 @@ export function AdminServices({ categories, services }: { categories: Category[]
         choices: question.choices.map((choice) => ({ label: choice.label, priceDelta: choice.price_delta })),
       })),
     });
+    showForm();
   }
 
   async function upload(file: File) {
@@ -63,25 +72,32 @@ export function AdminServices({ categories, services }: { categories: Category[]
   async function save(event: React.FormEvent) {
     event.preventDefault();
     setError("");
+    setStatus("");
     const response = await fetch("/api/admin/services", {
       method: form.id ? "PATCH" : "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(form),
     });
-    const body = (await response.json()) as { error?: string };
+    const body = (await response.json()) as { id?: number; error?: string };
     if (!response.ok) {
       setError(body.error ?? "Could not save the service.");
       return;
     }
-    setForm(blank(categories));
+    if (!form.id && body.id) setForm((current) => ({ ...current, id: body.id! }));
+    setStatus("Service and prices saved.");
     router.refresh();
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
-      <div className="grid gap-3">
+    <div className="grid gap-6 xl:grid-cols-[1fr_420px]">
+      <div className="order-2 grid gap-3 xl:order-1">
         {services.map((service) => (
-          <button key={service.id} type="button" className="card p-4 text-left" onClick={() => edit(service)}>
+          <button
+            key={service.id}
+            type="button"
+            className={`card p-4 text-left ${form.id === service.id ? "ring-2 ring-red" : ""}`}
+            onClick={() => edit(service)}
+          >
             <span className="block font-bold">{service.name}</span>
             <span className="text-sm text-muted">
               {service.category_name} · {service.quote_mode === "instant" ? "Instant quote" : "Custom enquiry"} · {service.published ? "Published" : "Draft"}
@@ -89,8 +105,27 @@ export function AdminServices({ categories, services }: { categories: Category[]
           </button>
         ))}
       </div>
-      <form className="card grid h-fit gap-3 p-4" onSubmit={(event) => void save(event)}>
-        <h2 className="font-bold">{form.id ? "Edit service" : "Add service"}</h2>
+      <form
+        ref={formRef}
+        className="card order-1 grid h-fit gap-3 overflow-y-auto p-4 xl:sticky xl:top-4 xl:order-2 xl:max-h-[calc(100vh-2rem)]"
+        onSubmit={(event) => void save(event)}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-bold">{form.id ? "Edit service" : "Add service"}</h2>
+          {form.id ? (
+            <button
+              type="button"
+              className="text-sm font-bold"
+              onClick={() => {
+                setForm(blank(categories));
+                setError("");
+                setStatus("");
+              }}
+            >
+              New service
+            </button>
+          ) : null}
+        </div>
         <label className="field">
           Category
           <select value={form.categoryId} onChange={(event) => setForm({ ...form, categoryId: Number(event.target.value) })}>
@@ -108,9 +143,9 @@ export function AdminServices({ categories, services }: { categories: Category[]
             <option value="enquiry">Custom enquiry</option>
           </select>
         </label>
-        <label className="field">Base price<input value={form.basePrice} onChange={(event) => setForm({ ...form, basePrice: event.target.value })} /></label>
+        <label className="field">Base price (R)<input inputMode="decimal" value={form.basePrice} onChange={(event) => setForm({ ...form, basePrice: event.target.value })} /></label>
         <div className="grid gap-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-bold">Questions and prices</p>
             <button
               type="button"
@@ -120,29 +155,62 @@ export function AdminServices({ categories, services }: { categories: Category[]
               Add question
             </button>
           </div>
+          <p className="text-sm text-muted">
+            Instant quotes add the base price to the option the customer chooses. Custom enquiries do not use these prices.
+          </p>
           {form.questions.map((question, questionIndex) => (
             <div key={questionIndex} className="rounded-2xl border border-line p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-sm font-bold">Question {questionIndex + 1}</p>
+                <button
+                  type="button"
+                  className="text-sm font-bold"
+                  onClick={() => setForm({ ...form, questions: form.questions.filter((_, index) => index !== questionIndex) })}
+                >
+                  Remove question
+                </button>
+              </div>
               <input className="mb-2 w-full rounded-xl border border-line px-3 py-2" placeholder="Question" value={question.prompt} onChange={(event) => {
                 const questions = [...form.questions];
                 questions[questionIndex] = { ...question, prompt: event.target.value };
                 setForm({ ...form, questions });
               }} />
               {question.choices.map((choice, choiceIndex) => (
-                <div key={choiceIndex} className="mb-2 grid grid-cols-[1fr_90px] gap-2">
-                  <input className="rounded-xl border border-line px-3 py-2" placeholder="Option" value={choice.label} onChange={(event) => {
-                    const questions = [...form.questions];
-                    const choices = [...question.choices];
-                    choices[choiceIndex] = { ...choice, label: event.target.value };
-                    questions[questionIndex] = { ...question, choices };
-                    setForm({ ...form, questions });
-                  }} />
-                  <input className="rounded-xl border border-line px-3 py-2" placeholder="Price" value={choice.priceDelta} onChange={(event) => {
-                    const questions = [...form.questions];
-                    const choices = [...question.choices];
-                    choices[choiceIndex] = { ...choice, priceDelta: event.target.value };
-                    questions[questionIndex] = { ...question, choices };
-                    setForm({ ...form, questions });
-                  }} />
+                <div key={choiceIndex} className="mb-2 grid grid-cols-[1fr_96px_auto] items-end gap-2">
+                  <label className="field">
+                    Option
+                    <input value={choice.label} onChange={(event) => {
+                      const questions = [...form.questions];
+                      const choices = [...question.choices];
+                      choices[choiceIndex] = { ...choice, label: event.target.value };
+                      questions[questionIndex] = { ...question, choices };
+                      setForm({ ...form, questions });
+                    }} />
+                  </label>
+                  <label className="field">
+                    Price (R)
+                    <input inputMode="decimal" value={choice.priceDelta} onChange={(event) => {
+                      const questions = [...form.questions];
+                      const choices = [...question.choices];
+                      choices[choiceIndex] = { ...choice, priceDelta: event.target.value };
+                      questions[questionIndex] = { ...question, choices };
+                      setForm({ ...form, questions });
+                    }} />
+                  </label>
+                  <button
+                    type="button"
+                    className="mb-2 text-sm font-bold"
+                    onClick={() => {
+                      const questions = [...form.questions];
+                      questions[questionIndex] = {
+                        ...question,
+                        choices: question.choices.filter((_, index) => index !== choiceIndex),
+                      };
+                      setForm({ ...form, questions });
+                    }}
+                  >
+                    Remove
+                  </button>
                 </div>
               ))}
               <button type="button" className="text-sm font-bold" onClick={() => {
@@ -157,7 +225,8 @@ export function AdminServices({ categories, services }: { categories: Category[]
           <input type="checkbox" checked={form.published} onChange={(event) => setForm({ ...form, published: event.target.checked })} />
           Publish on the website
         </label>
-        {error ? <p className="text-sm font-bold text-red">{error}</p> : null}
+        {error ? <p className="text-sm font-bold text-red" role="alert">{error}</p> : null}
+        {status ? <p className="text-sm font-bold" role="status">{status}</p> : null}
         <button type="submit" className="btn btn-primary">Save service</button>
       </form>
     </div>

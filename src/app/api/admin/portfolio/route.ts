@@ -20,12 +20,12 @@ export async function POST(request: Request) {
   if (title.length < 2 || !isImagePath(imagePath) || !Number.isInteger(categoryId)) {
     return Response.json({ error: "Add a title, category and photo." }, { status: 400 });
   }
-  await sql(
+  const rows = await sql<{ id: number }>(
     `insert into portfolio_items (category_id, title, image_path, published, sort_order)
-     values ($1,$2,$3,$4,$5)`,
+     values ($1,$2,$3,$4,$5) returning id`,
     [categoryId, title, imagePath, Boolean(body.published), Number(body.sortOrder) || 0],
   );
-  return Response.json({ ok: true });
+  return Response.json({ id: rows[0].id });
 }
 
 export async function PATCH(request: Request) {

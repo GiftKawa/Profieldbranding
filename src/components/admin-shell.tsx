@@ -25,20 +25,20 @@ export function AdminShell({ viewerName, children }: { viewerName: string; child
 
   return (
     <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="border-b border-line bg-ink px-4 py-4 text-white lg:border-b-0 lg:border-r lg:border-white/10">
+      <aside className="border-b border-line bg-ink px-4 py-4 text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-white/10">
         <Link href="/" className="display text-xl no-underline">Profield admin</Link>
         <p className="mt-1 text-xs text-white/60">{viewerName}</p>
         <button type="button" className="mt-3 text-left text-xs font-semibold text-white/80" onClick={() => void signOut()}>
           Sign out
         </button>
-        <nav className="mt-4 flex gap-2 overflow-x-auto lg:grid">
+        <nav className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
           {links.map((link) => {
             const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`shrink-0 rounded-xl px-3 py-2 text-sm font-semibold no-underline ${active ? "bg-white text-ink" : "text-white/80"}`}
+                className={`rounded-xl px-3 py-2 text-sm font-semibold no-underline ${active ? "bg-white text-ink" : "text-white/80"}`}
               >
                 {link.label}
               </Link>
