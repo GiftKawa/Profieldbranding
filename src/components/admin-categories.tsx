@@ -18,6 +18,7 @@ export function AdminCategories({ categories }: { categories: Category[] }) {
   const router = useRouter();
   const [form, setForm] = useState(empty);
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
 
   async function upload(file: File) {
     const data = new FormData();
@@ -34,38 +35,44 @@ export function AdminCategories({ categories }: { categories: Category[] }) {
   async function save(event: React.FormEvent) {
     event.preventDefault();
     setError("");
+    setStatus("");
     const response = await fetch("/api/admin/categories", {
       method: form.id ? "PATCH" : "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(form),
     });
-    const body = (await response.json()) as { error?: string };
+    const body = (await response.json()) as { id?: number; error?: string };
     if (!response.ok) {
       setError(body.error ?? "Could not save the category.");
       return;
     }
-    setForm(empty);
+    if (!form.id && body.id) setForm((current) => ({ ...current, id: body.id! }));
+    setStatus("Category saved.");
     router.refresh();
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="grid gap-3">
+      <div className="order-2 grid gap-3 lg:order-1">
         {categories.map((category) => (
           <button
             key={category.id}
             type="button"
             className="card flex items-center justify-between p-4 text-left"
             onClick={() =>
-              setForm({
-                id: category.id,
-                name: category.name,
-                slug: category.slug,
-                summary: category.summary,
-                imagePath: category.image_path,
-                sortOrder: category.sort_order,
-                published: category.published,
-              })
+              {
+                setError("");
+                setStatus("");
+                setForm({
+                  id: category.id,
+                  name: category.name,
+                  slug: category.slug,
+                  summary: category.summary,
+                  imagePath: category.image_path,
+                  sortOrder: category.sort_order,
+                  published: category.published,
+                });
+              }
             }
           >
             <span>
@@ -76,7 +83,7 @@ export function AdminCategories({ categories }: { categories: Category[] }) {
           </button>
         ))}
       </div>
-      <form className="card grid h-fit gap-3 p-4" onSubmit={(event) => void save(event)}>
+      <form className="card order-1 grid h-fit gap-3 p-4 lg:sticky lg:top-4 lg:order-2" onSubmit={(event) => void save(event)}>
         <h2 className="font-bold">{form.id ? "Edit category" : "Add category"}</h2>
         <label className="field">Name<input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} /></label>
         <label className="field">Summary<input value={form.summary} onChange={(event) => setForm({ ...form, summary: event.target.value })} /></label>
@@ -87,7 +94,8 @@ export function AdminCategories({ categories }: { categories: Category[] }) {
           <input type="checkbox" checked={form.published} onChange={(event) => setForm({ ...form, published: event.target.checked })} />
           Show on the website
         </label>
-        {error ? <p className="text-sm font-bold text-red">{error}</p> : null}
+        {error ? <p className="text-sm font-bold text-red" role="alert">{error}</p> : null}
+        {status ? <p className="text-sm font-bold" role="status">{status}</p> : null}
         <button type="submit" className="btn btn-primary">Save category</button>
       </form>
     </div>

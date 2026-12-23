@@ -15,6 +15,7 @@ export function AdminPortfolio({ categories, items }: { categories: Category[]; 
     sortOrder: 1,
   });
   const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
 
   async function upload(file: File) {
     const data = new FormData();
@@ -31,29 +32,33 @@ export function AdminPortfolio({ categories, items }: { categories: Category[]; 
   async function save(event: React.FormEvent) {
     event.preventDefault();
     setError("");
+    setStatus("");
     const response = await fetch("/api/admin/portfolio", {
       method: form.id ? "PATCH" : "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(form),
     });
-    const body = (await response.json()) as { error?: string };
+    const body = (await response.json()) as { id?: number; error?: string };
     if (!response.ok) {
       setError(body.error ?? "Could not save the portfolio item.");
       return;
     }
-    setForm({ id: 0, title: "", categoryId: categories[0]?.id ?? 0, imagePath: "/images/portfolio-event.jpg", published: true, sortOrder: 1 });
+    if (!form.id && body.id) setForm((current) => ({ ...current, id: body.id! }));
+    setStatus("Portfolio item saved.");
     router.refresh();
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="order-2 grid gap-3 sm:grid-cols-2 lg:order-1">
         {items.map((item) => (
           <button
             key={item.id}
             type="button"
             className="card p-4 text-left"
-            onClick={() =>
+            onClick={() => {
+              setError("");
+              setStatus("");
               setForm({
                 id: item.id,
                 title: item.title,
@@ -61,15 +66,15 @@ export function AdminPortfolio({ categories, items }: { categories: Category[]; 
                 imagePath: item.image_path,
                 published: item.published,
                 sortOrder: item.sort_order,
-              })
-            }
+              });
+            }}
           >
             <span className="block font-bold">{item.title}</span>
             <span className="text-sm text-muted">{item.category_name} · {item.published ? "Visible" : "Hidden"}</span>
           </button>
         ))}
       </div>
-      <form className="card grid h-fit gap-3 p-4" onSubmit={(event) => void save(event)}>
+      <form className="card order-1 grid h-fit gap-3 p-4 lg:sticky lg:top-4 lg:order-2" onSubmit={(event) => void save(event)}>
         <h2 className="font-bold">{form.id ? "Edit work" : "Upload completed work"}</h2>
         <label className="field">Title<input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} /></label>
         <label className="field">
@@ -84,7 +89,8 @@ export function AdminPortfolio({ categories, items }: { categories: Category[]; 
           <input type="checkbox" checked={form.published} onChange={(event) => setForm({ ...form, published: event.target.checked })} />
           Show in the portfolio
         </label>
-        {error ? <p className="text-sm font-bold text-red">{error}</p> : null}
+        {error ? <p className="text-sm font-bold text-red" role="alert">{error}</p> : null}
+        {status ? <p className="text-sm font-bold" role="status">{status}</p> : null}
         <button type="submit" className="btn btn-primary">Save portfolio item</button>
       </form>
     </div>
