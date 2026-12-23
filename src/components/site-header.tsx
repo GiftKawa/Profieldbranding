@@ -28,7 +28,8 @@ export function SiteHeader({ businessName }: { businessName: string }) {
             <Link
               key={link.href}
               href={link.href}
-              className={`no-underline ${pathname === link.href ? "text-white" : "text-white/75"}`}
+              aria-current={pathname === link.href ? "page" : undefined}
+              className={`no-underline ${pathname === link.href ? "text-white underline decoration-2 underline-offset-8" : "text-white/75"}`}
             >
               {link.label}
             </Link>
@@ -59,7 +60,8 @@ export function SiteHeader({ businessName }: { businessName: string }) {
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-xl px-3 py-3 text-base font-semibold no-underline"
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={`rounded-xl px-3 py-3 text-base font-semibold no-underline ${pathname === link.href ? "bg-white text-ink" : "text-white"}`}
                 onClick={() => setOpen(false)}
               >
                 {link.label}

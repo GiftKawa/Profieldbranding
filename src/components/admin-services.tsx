@@ -95,10 +95,14 @@ export function AdminServices({ categories, services }: { categories: Category[]
           <button
             key={service.id}
             type="button"
-            className={`card p-4 text-left ${form.id === service.id ? "ring-2 ring-red" : ""}`}
+            aria-pressed={form.id === service.id}
+            className="choice-card p-4"
             onClick={() => edit(service)}
           >
-            <span className="block font-bold">{service.name}</span>
+            <span className="flex items-start justify-between gap-3">
+              <span className="block font-bold">{service.name}</span>
+              {form.id === service.id ? <span className="text-sm font-bold text-red">Editing</span> : null}
+            </span>
             <span className="text-sm text-muted">
               {service.category_name} · {service.quote_mode === "instant" ? "Instant quote" : "Custom enquiry"} · {service.published ? "Published" : "Draft"}
             </span>

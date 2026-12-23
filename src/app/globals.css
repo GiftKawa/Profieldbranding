@@ -39,6 +39,48 @@ body {
 
 a { text-decoration-thickness: 1px; }
 
+button,
+a.card,
+label.choice-card {
+  cursor: pointer;
+}
+
+a.card {
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+a.card:hover,
+a.card:focus-visible {
+  border-color: var(--ink);
+}
+
+a.card:focus-visible,
+.choice-card:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+
+.choice-card {
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  transition: border-color 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+
+.choice-card:hover {
+  border-color: var(--ink);
+}
+
+.choice-card[aria-pressed="true"],
+.choice-card.is-selected {
+  border-color: var(--red);
+  background: #fff7f7;
+  box-shadow: 0 0 0 2px var(--red);
+}
+
 img { max-width: 100%; }
 
 .card img {

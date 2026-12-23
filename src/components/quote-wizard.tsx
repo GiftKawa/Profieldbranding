@@ -86,13 +86,17 @@ export function QuoteWizard({
               <button
                 key={item.id}
                 type="button"
-                className={`rounded-2xl border p-4 text-left ${serviceId === item.id ? "border-ink" : "border-line"}`}
+                aria-pressed={serviceId === item.id}
+                className="choice-card p-4"
                 onClick={() => {
                   setServiceId(item.id);
                   setChoices({});
                 }}
               >
-                <span className="block font-bold">{item.name}</span>
+                <span className="flex items-start justify-between gap-3">
+                  <span className="block font-bold">{item.name}</span>
+                  {serviceId === item.id ? <span className="text-sm font-bold text-red">Selected</span> : null}
+                </span>
                 <span className="text-sm text-muted">{item.category_name}</span>
               </button>
             ))}
@@ -116,7 +120,10 @@ export function QuoteWizard({
                 <legend className="font-bold">{question.prompt}</legend>
                 {question.help_text ? <p className="text-sm text-muted">{question.help_text}</p> : null}
                 {question.choices.map((choice) => (
-                  <label key={choice.id} className="flex items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3">
+                  <label
+                    key={choice.id}
+                    className={`choice-card flex items-center justify-between gap-3 px-4 py-3 ${choices[question.id] === choice.id ? "is-selected" : ""}`}
+                  >
                     <span className="flex items-center gap-3">
                       <input
                         type="radio"
