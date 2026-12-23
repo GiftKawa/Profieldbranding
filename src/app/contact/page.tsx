@@ -23,6 +23,10 @@ async function ContactPage() {
             {settings.phone_alt ? <p><a href={phoneHref(settings.phone_alt)}>{settings.phone_alt}</a></p> : null}
           </div>
           <div>
+            <p className="font-bold">Facebook</p>
+            <a href="https://www.facebook.com/profile.php?id=100067460181052" target="_blank" rel="noreferrer">Profield Branding on Facebook</a>
+          </div>
+          <div>
             <p className="font-bold">Opening hours</p>
             <p className="whitespace-pre-line text-sm leading-6 text-muted">{settings.hours}</p>
           </div>

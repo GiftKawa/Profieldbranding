@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${manrope.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Suspense fallback={<div className="min-h-16 bg-ink" />}>
+        <Suspense fallback={<div className="min-h-20 bg-ink" />}>
           <Chrome>{children}</Chrome>
         </Suspense>
       </body>

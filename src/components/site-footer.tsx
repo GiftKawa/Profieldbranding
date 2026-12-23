@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Settings } from "@/lib/types";
 import { phoneHref, whatsappHref } from "@/lib/format";
@@ -7,8 +8,10 @@ export function SiteFooter({ settings }: { settings: Settings }) {
     <footer className="mt-auto bg-ink text-white">
       <div className="wrap grid gap-8 py-10 md:grid-cols-3">
         <div>
-          <p className="display text-2xl">{settings.business_name}</p>
-          <p className="mt-2 max-w-sm text-sm text-white/70">{settings.tagline}</p>
+          <span className="inline-block rounded-xl bg-white px-2 py-1">
+            <Image src="/images/profield-logo.jpg" alt={settings.business_name} width={220} height={80} className="h-16 w-auto" />
+          </span>
+          <p className="mt-3 max-w-sm text-sm text-white/70">{settings.tagline}</p>
         </div>
         <div className="text-sm leading-7 text-white/80">
           <p>{settings.address}</p>
@@ -24,6 +27,9 @@ export function SiteFooter({ settings }: { settings: Settings }) {
           <Link href="/quote" className="btn btn-primary">
             Get a Quote
           </Link>
+          <a href="https://www.facebook.com/profile.php?id=100067460181052" className="text-sm text-white/80" target="_blank" rel="noreferrer">
+            Facebook
+          </a>
           <Link href="/admin" className="text-sm text-white/50 no-underline">
             Staff admin
           </Link>

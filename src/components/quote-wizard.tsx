@@ -17,7 +17,7 @@ export function QuoteWizard({
 }) {
   const router = useRouter();
   const initial = services.find((service) => service.slug === initialSlug) ?? null;
-  const [step, setStep] = useState(initial ? 1 : 0);
+  const [step, setStep] = useState(0);
   const [selectedIds, setSelectedIds] = useState<number[]>(initial ? [initial.id] : []);
   const [choices, setChoices] = useState<Record<number, number>>({});
   const [name, setName] = useState("");
@@ -110,6 +110,9 @@ export function QuoteWizard({
                 </button>
               );
             })}
+            {selected.length ? (
+              <p className="text-sm font-bold">Selected for this quote: {selected.map((item) => item.name).join(", ")}</p>
+            ) : null}
             <button type="button" className="btn btn-primary mt-2" disabled={selected.length === 0} onClick={() => setStep(1)}>
               Continue
             </button>
@@ -119,6 +122,7 @@ export function QuoteWizard({
         {step === 1 ? (
           <div className="grid gap-6">
             <h2 className="text-xl font-bold">Choose options</h2>
+            <p className="text-sm font-bold">Selected for this quote: {selected.map((item) => item.name).join(", ")}</p>
             {selected.map((service) => (
               <section key={service.id} className="grid gap-3">
                 <h3 className="font-bold">{service.name}</h3>
@@ -161,6 +165,7 @@ export function QuoteWizard({
         {step === 2 && priced ? (
           <div>
             <h2 className="text-xl font-bold">Review calculated price</h2>
+            <p className="mt-2 text-sm font-bold">Selected for this quote: {priced.lines.map((line) => line.serviceName).join(", ")}</p>
             <div className="mt-4 grid gap-4">
               {priced.lines.map((line) => (
                 <section key={line.serviceId}>
@@ -207,6 +212,7 @@ export function QuoteWizard({
             }}
           >
             <h2 className="text-xl font-bold">Enter contact details</h2>
+            <p className="text-sm font-bold">Selected for this quote: {selected.map((item) => item.name).join(", ")}</p>
             <label className="field">Name<input value={name} onChange={(event) => setName(event.target.value)} required /></label>
             <label className="field">Phone<input value={phone} onChange={(event) => setPhone(event.target.value)} required /></label>
             <label className="field">Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} /></label>

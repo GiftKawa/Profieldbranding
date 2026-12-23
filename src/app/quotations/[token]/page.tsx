@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AcceptQuote } from "@/components/accept-quote";
 import { BankingDetails } from "@/components/banking-details";
@@ -26,7 +27,7 @@ async function QuotationPage({ params }: { params: Promise<{ token: string }> })
           <p className="text-sm text-muted">{formatDate(quote.created_at)}</p>
         </div>
         {quote.accepted_at ? <p className="mt-3 text-sm font-bold">Accepted on {formatDate(quote.accepted_at)}</p> : null}
-        <p className="mt-4 font-bold">{settings.business_name}</p>
+        <Image src="/images/profield-logo.jpg" alt={settings.business_name} width={180} height={66} className="mt-4 h-14 w-auto" />
         <p className="text-sm text-muted">{settings.address}</p>
         <p className="text-sm text-muted">{settings.phone}</p>
         <div className="mt-6 border-t border-line pt-4">
