@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 const links = [
@@ -16,11 +16,21 @@ const links = [
 
 export function AdminShell({ viewerName, children }: { viewerName: string; children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function signOut() {
+    await fetch("/api/admin/logout", { method: "POST" });
+    router.refresh();
+  }
+
   return (
     <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[240px_1fr]">
       <aside className="border-b border-line bg-ink px-4 py-4 text-white lg:border-b-0 lg:border-r lg:border-white/10">
         <Link href="/" className="display text-xl no-underline">Profield admin</Link>
         <p className="mt-1 text-xs text-white/60">{viewerName}</p>
+        <button type="button" className="mt-3 text-left text-xs font-semibold text-white/80" onClick={() => void signOut()}>
+          Sign out
+        </button>
         <nav className="mt-4 flex gap-2 overflow-x-auto lg:grid">
           {links.map((link) => {
             const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
