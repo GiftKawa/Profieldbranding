@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PhoneLink, WhatsAppLink } from "@/components/contact-links";
 import type { Settings } from "@/lib/types";
-import { phoneHref, whatsappHref } from "@/lib/format";
 
 export function SiteFooter({ settings }: { settings: Settings }) {
   return (
@@ -15,13 +15,13 @@ export function SiteFooter({ settings }: { settings: Settings }) {
         </div>
         <div className="text-sm leading-7 text-white/80">
           <p>{settings.address}</p>
-          <p>
-            <a href={phoneHref(settings.phone)}>{settings.phone}</a>
-            {settings.phone_alt ? ` · ${settings.phone_alt}` : ""}
+          <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+            <PhoneLink phone={settings.phone} className="contact-link text-white" />
+            {settings.phone_alt ? <PhoneLink phone={settings.phone_alt} className="contact-link text-white" /> : null}
           </p>
-          <p>
-            <a href={whatsappHref(settings.whatsapp)}>WhatsApp</a>
-          </p>
+          <div className="mt-3">
+            <WhatsAppLink whatsapp={settings.whatsapp} label="WhatsApp" text="Hello Profield, I would like a quote." />
+          </div>
         </div>
         <div className="flex flex-col items-start gap-3">
           <Link href="/quote" className="btn btn-primary">
@@ -34,6 +34,9 @@ export function SiteFooter({ settings }: { settings: Settings }) {
             Staff admin
           </Link>
         </div>
+      </div>
+      <div className="border-t border-white/10">
+        <p className="wrap py-4 text-sm text-white/60">Created by PNT</p>
       </div>
     </footer>
   );

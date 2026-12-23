@@ -1,25 +1,54 @@
 import { randomUUID } from "node:crypto";
 import { getServices, getSettings } from "@/lib/catalog";
 import { sql } from "@/lib/db";
-import { priceQuoteItems, type QuoteSelection } from "@/lib/pricing";
+import { priceQuoteItems, type QuoteItemRequest, type QuoteSelection } from "@/lib/pricing";
 import { cleanMultiline, cleanText, isPhone } from "@/lib/validation";
 
-type QuoteItemInput = { serviceId?: unknown; choiceIds?: unknown };
+type QuoteItemInput = {
+  serviceId?: unknown;
+  choiceIds?: unknown;
+  quantities?: unknown;
+  options?: unknown;
+};
 
-function readItems(body: Record<string, unknown>): { serviceId: number; choiceIds: number[] }[] {
+function readIds(value: unknown): number[] {
+  return Array.isArray(value) ? value.map(Number).filter(Number.isInteger) : [];
+}
+
+function readItems(body: Record<string, unknown>): QuoteItemRequest[] {
   if (Array.isArray(body.items)) {
     return body.items.map((item) => {
       const entry = item as QuoteItemInput;
+      const quantities = Array.isArray(entry.quantities)
+        ? entry.quantities.map((quantity) => {
+            const row = quantity as { questionId?: unknown; quantity?: unknown };
+            return { questionId: Number(row.questionId), quantity: Number(row.quantity) };
+          })
+        : [];
+      const options = Array.isArray(entry.options)
+        ? entry.options.map((option) => {
+            const row = option as { choiceId?: unknown; quantity?: unknown; sizeId?: unknown };
+            const sizeId = Number(row.sizeId);
+            return {
+              choiceId: Number(row.choiceId),
+              quantity: row.quantity == null || row.quantity === "" ? undefined : Number(row.quantity),
+              sizeId: Number.isInteger(sizeId) && sizeId > 0 ? sizeId : null,
+            };
+          })
+        : [];
       return {
         serviceId: Number(entry.serviceId),
-        choiceIds: Array.isArray(entry.choiceIds) ? entry.choiceIds.map(Number).filter(Number.isInteger) : [],
+        choiceIds: readIds(entry.choiceIds),
+        quantities,
+        options,
       };
     });
   }
 
   const serviceId = Number(body.serviceId);
-  const choiceIds = Array.isArray(body.choiceIds) ? body.choiceIds.map(Number).filter(Number.isInteger) : [];
-  return Number.isInteger(serviceId) && serviceId > 0 ? [{ serviceId, choiceIds }] : [];
+  return Number.isInteger(serviceId) && serviceId > 0
+    ? [{ serviceId, choiceIds: readIds(body.choiceIds) }]
+    : [];
 }
 
 export async function POST(request: Request) {
@@ -38,7 +67,7 @@ export async function POST(request: Request) {
   if (customerName.length < 2 || !isPhone(customerPhone)) {
     return Response.json({ error: "Enter your name and a phone number." }, { status: 400 });
   }
-  if (items.some((item) => item.choiceIds.length > 20)) {
+  if (items.some((item) => (item.choiceIds?.length ?? 0) > 20 || (item.options?.length ?? 0) > 20 || (item.quantities?.length ?? 0) > 8)) {
     return Response.json({ error: "Too many options were selected." }, { status: 400 });
   }
 
@@ -59,15 +88,20 @@ export async function POST(request: Request) {
   );
   const next = String(Number(countRows[0]?.count ?? 0) + 1).padStart(4, "0");
   const quoteNumber = `PF-${year}-${next}`;
-  const selections: QuoteSelection[] = priced.lines.flatMap((line) =>
-    line.priced
-      ? line.selections.map((selection) => ({
-          question: `${line.serviceName}: ${selection.question}`,
-          choice: selection.choice,
-          price: selection.price,
-        }))
-      : [{ question: line.serviceName, choice: "Price on enquiry", price: "0.00" }],
-  );
+  const selections: QuoteSelection[] = priced.lines.flatMap((line) => {
+    if (line.selections.length > 0) {
+      return line.selections.map((selection) => ({
+        question: `${line.serviceName}: ${selection.question}`,
+        choice: selection.choice,
+        price: selection.price,
+      }));
+    }
+    return [{
+      question: line.serviceName,
+      choice: line.quoteMode === "enquiry" ? "Price on enquiry" : "Price to be confirmed",
+      price: "0.00",
+    }];
+  });
 
   await sql(
     `insert into quotations (

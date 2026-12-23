@@ -4,8 +4,18 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import type { Category, Service } from "@/lib/types";
 
-type DraftChoice = { label: string; priceDelta: string };
-type DraftQuestion = { prompt: string; helpText: string; choices: DraftChoice[] };
+type DraftSize = { label: string; priceDelta: string };
+type DraftChoice = { label: string; priceDelta: string; askQuantity: boolean; sizes: DraftSize[] };
+type DraftQuestion = {
+  prompt: string;
+  helpText: string;
+  answerKind: "single" | "quantity" | "multi";
+  choices: DraftChoice[];
+};
+
+function blankChoice(): DraftChoice {
+  return { label: "", priceDelta: "0", askQuantity: false, sizes: [] };
+}
 
 function blank(categories: Category[]) {
   return {
@@ -51,7 +61,13 @@ export function AdminServices({ categories, services }: { categories: Category[]
       questions: service.questions.map((question) => ({
         prompt: question.prompt,
         helpText: question.help_text,
-        choices: question.choices.map((choice) => ({ label: choice.label, priceDelta: choice.price_delta })),
+        answerKind: question.answer_kind === "quantity" || question.answer_kind === "multi" ? question.answer_kind : "single",
+        choices: question.choices.map((choice) => ({
+          label: choice.label,
+          priceDelta: choice.price_delta,
+          askQuantity: choice.ask_quantity,
+          sizes: choice.sizes.map((size) => ({ label: size.label, priceDelta: size.price_delta })),
+        })),
       })),
     });
     showForm();
@@ -154,13 +170,13 @@ export function AdminServices({ categories, services }: { categories: Category[]
             <button
               type="button"
               className="text-sm font-bold"
-              onClick={() => setForm({ ...form, questions: [...form.questions, { prompt: "", helpText: "", choices: [{ label: "", priceDelta: "0" }] }] })}
+              onClick={() => setForm({ ...form, questions: [...form.questions, { prompt: "", helpText: "", answerKind: "single", choices: [blankChoice()] }] })}
             >
               Add question
             </button>
           </div>
           <p className="text-sm text-muted">
-            Instant quotes add the base price to the option the customer chooses. Custom enquiries do not use these prices.
+            A fixed option adds its price once. A quantity question charges the base price for each item. An option that asks how many charges its price, and any size price, for each one. Custom enquiries do not use these prices.
           </p>
           {form.questions.map((question, questionIndex) => (
             <div key={questionIndex} className="rounded-2xl border border-line p-3">
@@ -179,49 +195,149 @@ export function AdminServices({ categories, services }: { categories: Category[]
                 questions[questionIndex] = { ...question, prompt: event.target.value };
                 setForm({ ...form, questions });
               }} />
-              {question.choices.map((choice, choiceIndex) => (
-                <div key={choiceIndex} className="mb-2 grid grid-cols-[1fr_96px_auto] items-end gap-2">
-                  <label className="field">
-                    Option
-                    <input value={choice.label} onChange={(event) => {
-                      const questions = [...form.questions];
-                      const choices = [...question.choices];
-                      choices[choiceIndex] = { ...choice, label: event.target.value };
-                      questions[questionIndex] = { ...question, choices };
-                      setForm({ ...form, questions });
-                    }} />
+              <input className="mb-2 w-full rounded-xl border border-line px-3 py-2" placeholder="Help text" value={question.helpText} onChange={(event) => {
+                const questions = [...form.questions];
+                questions[questionIndex] = { ...question, helpText: event.target.value };
+                setForm({ ...form, questions });
+              }} />
+              <label className="field mb-2">
+                Answer
+                <select
+                  value={question.answerKind}
+                  onChange={(event) => {
+                    const questions = [...form.questions];
+                    const answerKind = event.target.value as DraftQuestion["answerKind"];
+                    questions[questionIndex] = {
+                      ...question,
+                      answerKind,
+                      choices: answerKind === "quantity" ? [] : (question.choices.length ? question.choices : [blankChoice()]),
+                    };
+                    setForm({ ...form, questions });
+                  }}
+                >
+                  <option value="single">One option</option>
+                  <option value="quantity">How many</option>
+                  <option value="multi">Several options, each with a quantity</option>
+                </select>
+              </label>
+              {question.answerKind === "quantity" ? (
+                <p className="text-sm text-muted">The customer enters a quantity. The base price is charged for each one.</p>
+              ) : question.choices.map((choice, choiceIndex) => (
+                <div key={choiceIndex} className="mb-3 rounded-xl border border-line p-2">
+                  <div className="grid grid-cols-[1fr_96px_auto] items-end gap-2">
+                    <label className="field">
+                      Option
+                      <input value={choice.label} onChange={(event) => {
+                        const questions = [...form.questions];
+                        const choices = [...question.choices];
+                        choices[choiceIndex] = { ...choice, label: event.target.value };
+                        questions[questionIndex] = { ...question, choices };
+                        setForm({ ...form, questions });
+                      }} />
+                    </label>
+                    <label className="field">
+                      Price (R)
+                      <input inputMode="decimal" value={choice.priceDelta} onChange={(event) => {
+                        const questions = [...form.questions];
+                        const choices = [...question.choices];
+                        choices[choiceIndex] = { ...choice, priceDelta: event.target.value };
+                        questions[questionIndex] = { ...question, choices };
+                        setForm({ ...form, questions });
+                      }} />
+                    </label>
+                    <button
+                      type="button"
+                      className="mb-2 text-sm font-bold"
+                      onClick={() => {
+                        const questions = [...form.questions];
+                        questions[questionIndex] = {
+                          ...question,
+                          choices: question.choices.filter((_, index) => index !== choiceIndex),
+                        };
+                        setForm({ ...form, questions });
+                      }}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <label className="mt-2 flex items-center gap-2 text-sm font-bold">
+                    <input
+                      type="checkbox"
+                      checked={choice.askQuantity || question.answerKind === "multi"}
+                      disabled={question.answerKind === "multi"}
+                      onChange={(event) => {
+                        const questions = [...form.questions];
+                        const choices = [...question.choices];
+                        choices[choiceIndex] = { ...choice, askQuantity: event.target.checked };
+                        questions[questionIndex] = { ...question, choices };
+                        setForm({ ...form, questions });
+                      }}
+                    />
+                    Ask how many of this option
                   </label>
-                  <label className="field">
-                    Price (R)
-                    <input inputMode="decimal" value={choice.priceDelta} onChange={(event) => {
-                      const questions = [...form.questions];
-                      const choices = [...question.choices];
-                      choices[choiceIndex] = { ...choice, priceDelta: event.target.value };
-                      questions[questionIndex] = { ...question, choices };
-                      setForm({ ...form, questions });
-                    }} />
-                  </label>
+                  {choice.sizes.map((size, sizeIndex) => (
+                    <div key={sizeIndex} className="mt-2 grid grid-cols-[1fr_96px_auto] items-end gap-2">
+                      <label className="field">
+                        Size
+                        <input value={size.label} onChange={(event) => {
+                          const questions = [...form.questions];
+                          const choices = [...question.choices];
+                          const sizes = [...choice.sizes];
+                          sizes[sizeIndex] = { ...size, label: event.target.value };
+                          choices[choiceIndex] = { ...choice, sizes };
+                          questions[questionIndex] = { ...question, choices };
+                          setForm({ ...form, questions });
+                        }} />
+                      </label>
+                      <label className="field">
+                        Price (R)
+                        <input inputMode="decimal" value={size.priceDelta} onChange={(event) => {
+                          const questions = [...form.questions];
+                          const choices = [...question.choices];
+                          const sizes = [...choice.sizes];
+                          sizes[sizeIndex] = { ...size, priceDelta: event.target.value };
+                          choices[choiceIndex] = { ...choice, sizes };
+                          questions[questionIndex] = { ...question, choices };
+                          setForm({ ...form, questions });
+                        }} />
+                      </label>
+                      <button
+                        type="button"
+                        className="mb-2 text-sm font-bold"
+                        onClick={() => {
+                          const questions = [...form.questions];
+                          const choices = [...question.choices];
+                          choices[choiceIndex] = { ...choice, sizes: choice.sizes.filter((_, index) => index !== sizeIndex) };
+                          questions[questionIndex] = { ...question, choices };
+                          setForm({ ...form, questions });
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
                   <button
                     type="button"
-                    className="mb-2 text-sm font-bold"
+                    className="mt-2 text-sm font-bold"
                     onClick={() => {
                       const questions = [...form.questions];
-                      questions[questionIndex] = {
-                        ...question,
-                        choices: question.choices.filter((_, index) => index !== choiceIndex),
-                      };
+                      const choices = [...question.choices];
+                      choices[choiceIndex] = { ...choice, sizes: [...choice.sizes, { label: "", priceDelta: "0" }] };
+                      questions[questionIndex] = { ...question, choices };
                       setForm({ ...form, questions });
                     }}
                   >
-                    Remove
+                    Add size
                   </button>
                 </div>
               ))}
-              <button type="button" className="text-sm font-bold" onClick={() => {
-                const questions = [...form.questions];
-                questions[questionIndex] = { ...question, choices: [...question.choices, { label: "", priceDelta: "0" }] };
-                setForm({ ...form, questions });
-              }}>Add option</button>
+              {question.answerKind === "quantity" ? null : (
+                <button type="button" className="text-sm font-bold" onClick={() => {
+                  const questions = [...form.questions];
+                  questions[questionIndex] = { ...question, choices: [...question.choices, blankChoice()] };
+                  setForm({ ...form, questions });
+                }}>Add option</button>
+              )}
             </div>
           ))}
         </div>

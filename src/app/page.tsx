@@ -1,8 +1,8 @@
 import Link from "next/link";
+import { LinkedDirections, PhoneLink, WhatsAppLink } from "@/components/contact-links";
 import { PageFrame } from "@/components/page-frame";
 import { Photo } from "@/components/photo";
 import { getCategories, getPortfolio, getSettings } from "@/lib/catalog";
-import { phoneHref, whatsappHref } from "@/lib/format";
 
 async function HomePage() {
   const [settings, categories, portfolio] = await Promise.all([
@@ -111,14 +111,18 @@ async function HomePage() {
         <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="card p-5">
             <p className="font-bold">WhatsApp and phone</p>
-            <p className="mt-2"><a href={whatsappHref(settings.whatsapp, "Hello Profield, I would like a quote.")}>WhatsApp {settings.phone}</a></p>
-            <p><a href={phoneHref(settings.phone)}>{settings.phone}</a></p>
-            {settings.phone_alt ? <p><a href={phoneHref(settings.phone_alt)}>{settings.phone_alt}</a></p> : null}
+            <div className="mt-3">
+              <WhatsAppLink whatsapp={settings.whatsapp} label={`WhatsApp ${settings.phone}`} text="Hello Profield, I would like a quote." />
+            </div>
+            <p className="mt-3"><PhoneLink phone={settings.phone} /></p>
+            {settings.phone_alt ? <p><PhoneLink phone={settings.phone_alt} /></p> : null}
             <p className="mt-5 font-bold">Opening hours</p>
             <p className="mt-2 whitespace-pre-line text-sm leading-6 text-muted">{settings.hours}</p>
             <p className="mt-5 font-bold">Directions</p>
             <p className="mt-2 text-sm leading-6 text-muted">{settings.address}</p>
-            <p className="mt-2 text-sm leading-6 text-muted">{settings.directions}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              <LinkedDirections text={settings.directions} phones={[settings.phone, settings.phone_alt]} />
+            </p>
           </div>
           <div className="overflow-hidden rounded-[22px] border border-line">
             <iframe title="Map of Profield Branding in Jane Furse" src={mapSrc} className="h-[360px] w-full border-0" loading="lazy" />

@@ -27,7 +27,9 @@ async function CategoryPage({ params }: { params: Promise<{ category: string }> 
               <h2 className="text-lg font-bold">{service.name}</h2>
               <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted">{service.description}</p>
               <p className="mt-3 text-sm font-bold">
-                {service.quote_mode === "instant" ? `From ${money(startingPrice(service))}` : "Custom enquiry"}
+                {service.quote_mode === "instant"
+                  ? (startingPrice(service) > 0 ? `From ${money(startingPrice(service))}` : "Quotation")
+                  : "Custom enquiry"}
               </p>
             </div>
           </Link>

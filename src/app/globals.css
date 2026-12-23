@@ -135,6 +135,19 @@ img { max-width: 100%; }
   color: var(--ink);
 }
 
+.btn-whatsapp {
+  background: #128c3e;
+  color: white;
+}
+
+.btn-whatsapp:hover { background: #0e6e31; }
+
+a.contact-link {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .card {
   background: var(--card);
   border: 1px solid var(--line);

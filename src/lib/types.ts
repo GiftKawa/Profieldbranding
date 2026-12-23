@@ -1,4 +1,5 @@
 export type QuoteMode = "instant" | "enquiry";
+export type AnswerKind = "single" | "quantity" | "multi";
 
 export type Settings = {
   business_name: string;
@@ -43,12 +44,22 @@ export type Category = {
   published: boolean;
 };
 
+export type ChoiceSize = {
+  id: number;
+  choice_id: number;
+  label: string;
+  price_delta: string;
+  sort_order: number;
+};
+
 export type Choice = {
   id: number;
   question_id: number;
   label: string;
   price_delta: string;
   sort_order: number;
+  ask_quantity: boolean;
+  sizes: ChoiceSize[];
 };
 
 export type Question = {
@@ -57,6 +68,7 @@ export type Question = {
   prompt: string;
   help_text: string;
   sort_order: number;
+  answer_kind: AnswerKind;
   choices: Choice[];
 };
 
