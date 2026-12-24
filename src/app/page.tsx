@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LinkedDirections, PhoneLink, WhatsAppLink } from "@/components/contact-links";
 import { PageFrame } from "@/components/page-frame";
+import { GoogleStoreMap } from "@/components/google-store-map";
 import { Photo } from "@/components/photo";
 import { getCategories, getPortfolio, getSettings } from "@/lib/catalog";
 
@@ -10,8 +11,6 @@ async function HomePage() {
     getCategories(true),
     getPortfolio(true),
   ]);
-  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${settings.map_lng - 0.02}%2C${settings.map_lat - 0.015}%2C${settings.map_lng + 0.02}%2C${settings.map_lat + 0.015}&layer=mapnik&marker=${settings.map_lat}%2C${settings.map_lng}`;
-
   return (
     <main>
       <section className="relative isolate min-h-[78vh] overflow-hidden bg-blue text-white lg:min-h-[540px]">
@@ -133,7 +132,7 @@ async function HomePage() {
             </p>
           </div>
           <div className="relative min-h-[360px] overflow-hidden rounded-[22px] border border-line" data-reveal suppressHydrationWarning style={{ ["--reveal-delay" as string]: "90ms" }}>
-            <iframe title="Map of Profield Company Branding in Jane Furse" src={mapSrc} className="absolute inset-0 h-full w-full border-0" loading="lazy" />
+            <GoogleStoreMap lat={settings.map_lat} lng={settings.map_lng} />
           </div>
         </div>
       </section>
