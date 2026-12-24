@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/categories", label: "Categories", adminOnly: true },
   { href: "/admin/services", label: "Services", adminOnly: true },
   { href: "/admin/quotations", label: "Quotations", adminOnly: false },
+  { href: "/admin/invoices", label: "Invoices", adminOnly: false },
   { href: "/admin/enquiries", label: "Enquiries", adminOnly: false },
   { href: "/admin/portfolio", label: "Portfolio", adminOnly: true },
   { href: "/admin/settings", label: "Settings", adminOnly: true },

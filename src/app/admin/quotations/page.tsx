@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { AcceptQuoteStaff } from "@/components/accept-quote-staff";
+import { PrepareInvoice } from "@/components/prepare-invoice";
 import { PageFrame } from "@/components/page-frame";
 import { PhoneLink, WhatsAppLink } from "@/components/contact-links";
-import { getQuotations } from "@/lib/catalog";
+import { getInvoices, getQuotations } from "@/lib/catalog";
 import { formatDate, money } from "@/lib/format";
 
 async function QuotationsAdmin() {
-  const quotations = await getQuotations();
+  const [quotations, invoices] = await Promise.all([getQuotations(), getInvoices()]);
+  const invoiceByQuote = new Map(invoices.map((invoice) => [invoice.quotation_id, invoice.id]));
   return (
     <main>
       <h1 className="display text-3xl">Quotations</h1>
@@ -36,6 +38,9 @@ async function QuotationsAdmin() {
                 />
                 <Link href={`/quotations/${quote.public_token}`} className="btn btn-line min-h-10 text-sm">Open</Link>
                 <AcceptQuoteStaff id={quote.id} accepted={Boolean(quote.accepted_at)} />
+                {quote.accepted_at ? (
+                  <PrepareInvoice quotationId={quote.id} invoiceId={invoiceByQuote.get(quote.id) ?? null} />
+                ) : null}
               </div>
             </div>
           </article>
