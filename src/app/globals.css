@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #171411;
-  --ink-soft: #3d3832;
-  --paper: #f6f1e8;
-  --paper-2: #efe7da;
-  --card: #fffdf9;
-  --line: #e2d8c8;
-  --red: #c4162a;
-  --red-dark: #9d1021;
-  --muted: #6d655c;
+  --ink: #102030;
+  --ink-soft: #31485a;
+  --paper: #ffffff;
+  --paper-2: #f3f9fd;
+  --card: #ffffff;
+  --line: #d5e6f2;
+  --red: #dc0000;
+  --red-dark: #b00000;
+  --blue: #085c96;
+  --blue-bright: #109ce8;
+  --muted: #4d6474;
 }
 
 @theme inline {
@@ -21,6 +23,8 @@
   --color-line: var(--line);
   --color-red: var(--red);
   --color-red-dark: var(--red-dark);
+  --color-blue: var(--blue);
+  --color-blue-bright: var(--blue-bright);
   --color-muted: var(--muted);
   --font-sans: var(--font-manrope);
   --font-display: var(--font-fraunces);
@@ -57,7 +61,7 @@ a.card:focus-visible {
 a.card:focus-visible,
 .choice-card:focus-visible,
 .btn:focus-visible {
-  outline: 3px solid var(--red);
+  outline: 3px solid var(--blue-bright);
   outline-offset: 2px;
 }
 
@@ -71,14 +75,14 @@ a.card:focus-visible,
 }
 
 .choice-card:hover {
-  border-color: var(--ink);
+  border-color: var(--blue);
 }
 
 .choice-card[aria-pressed="true"],
 .choice-card.is-selected {
-  border-color: var(--red);
-  background: #fff7f7;
-  box-shadow: 0 0 0 2px var(--red);
+  border-color: var(--blue-bright);
+  background: #f3fbff;
+  box-shadow: 0 0 0 2px var(--blue-bright);
 }
 
 img { max-width: 100%; }
@@ -136,16 +140,21 @@ img { max-width: 100%; }
 }
 
 .btn-whatsapp {
-  background: #128c3e;
+  background: #0f7a36;
   color: white;
 }
 
-.btn-whatsapp:hover { background: #0e6e31; }
+.btn-whatsapp:hover { background: #0c642c; }
 
 a.contact-link {
+  color: var(--blue);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+a.contact-link.text-white {
+  color: white;
 }
 
 .card {

@@ -7,7 +7,7 @@ async function AboutPage() {
   const settings = await getSettings();
   return (
     <main className="wrap py-12">
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">About</p>
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">About</p>
       <h1 className="display mt-2 max-w-3xl text-4xl">Profield Branding in Jane Furse</h1>
       <div className="mt-8 grid items-start gap-8 md:grid-cols-2">
         <div className="relative aspect-[16/10] overflow-hidden rounded-[22px]">

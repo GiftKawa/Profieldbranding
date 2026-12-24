@@ -72,7 +72,7 @@ export function AdminPortfolio({ categories, items }: { categories: Category[]; 
           >
             <span className="flex items-start justify-between gap-3">
               <span className="block font-bold">{item.title}</span>
-              {form.id === item.id ? <span className="text-sm font-bold text-red">Editing</span> : null}
+              {form.id === item.id ? <span className="text-sm font-bold text-blue">Editing</span> : null}
             </span>
             <span className="text-sm text-muted">{item.category_name} · {item.published ? "Visible" : "Hidden"}</span>
           </button>

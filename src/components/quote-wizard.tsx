@@ -123,7 +123,7 @@ export function QuoteWizard({
     <div className="mt-8 grid gap-6 lg:grid-cols-[240px_1fr]">
       <ol className="flex gap-2 overflow-x-auto lg:grid lg:content-start">
         {steps.map((label, index) => (
-          <li key={label} className={`shrink-0 rounded-full px-3 py-2 text-sm font-bold ${index === step ? "bg-ink text-white" : "bg-white text-muted"}`}>
+          <li key={label} className={`shrink-0 rounded-full px-3 py-2 text-sm font-bold ${index === step ? "bg-blue text-white" : "bg-white text-muted"}`}>
             {index + 1}. {label}
           </li>
         ))}
@@ -145,7 +145,7 @@ export function QuoteWizard({
                 >
                   <span className="flex items-start justify-between gap-3">
                     <span className="block font-bold">{item.name}</span>
-                    {active ? <span className="text-sm font-bold text-red">Selected</span> : null}
+                    {active ? <span className="text-sm font-bold text-blue">Selected</span> : null}
                   </span>
                   <span className="text-sm text-muted">
                     {item.category_name} · {item.quote_mode === "instant" ? "Instant price" : "Price on enquiry"}

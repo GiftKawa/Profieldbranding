@@ -26,9 +26,9 @@ export function AdminShell({ viewerName, children }: { viewerName: string; child
 
   return (
     <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[240px_1fr]">
-      <aside className="border-b border-line bg-ink px-4 py-4 text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-white/10">
+      <aside className="border-b border-line bg-blue px-4 py-4 text-white lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r lg:border-white/15">
         <Link href="/" className="inline-block rounded-lg bg-white px-1.5 py-1 no-underline">
-          <Image src="/images/profield-logo.jpg" alt="Profield Branding" width={132} height={48} className="h-10 w-auto" />
+          <Image src="/images/profield-logo.png" alt="Profield Branding" width={132} height={48} className="h-10 w-auto" />
         </Link>
         <p className="mt-2 text-sm font-bold">Profield admin</p>
         <p className="mt-1 text-xs text-white/60">{viewerName}</p>

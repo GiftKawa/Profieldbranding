@@ -14,7 +14,7 @@ async function CategoryPage({ params }: { params: Promise<{ category: string }> 
 
   return (
     <main className="wrap py-12">
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Services</p>
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Services</p>
       <h1 className="display mt-2 text-4xl">{category.name}</h1>
       <p className="mt-3 max-w-2xl text-muted">{category.summary}</p>
       <div className="mt-8 grid gap-4 md:grid-cols-2">

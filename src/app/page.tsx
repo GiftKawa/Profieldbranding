@@ -14,9 +14,9 @@ async function HomePage() {
 
   return (
     <main>
-      <section className="relative isolate min-h-[78vh] overflow-hidden bg-ink text-white">
+      <section className="relative isolate min-h-[78vh] overflow-hidden bg-blue text-white">
         <Photo src="/images/hero-workshop.jpg" alt="Printed banners and boards in a branding workshop" className="object-cover" priority sizes="100vw" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/30" />
+        <div className="absolute inset-0 bg-gradient-to-r from-blue via-blue/80 to-blue/30" />
         <div className="wrap relative flex min-h-[78vh] flex-col justify-end py-16">
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-white/70">Jane Furse</p>
           <h1 className="display mt-3 max-w-3xl text-4xl leading-tight md:text-6xl">{settings.tagline}</h1>
@@ -30,7 +30,7 @@ async function HomePage() {
       <section className="wrap py-14">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Services</p>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Services</p>
             <h2 className="display mt-1 text-3xl">What we print and brand</h2>
           </div>
           <Link href="/services" className="text-sm font-bold no-underline">All services</Link>
@@ -52,7 +52,7 @@ async function HomePage() {
 
       <section className="bg-paper-2 py-14">
         <div className="wrap">
-          <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">How it works</p>
+          <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">How it works</p>
           <h2 className="display mt-1 text-3xl">Three steps to a quotation</h2>
           <ol className="mt-8 grid gap-3 md:grid-cols-3">
             {[
@@ -61,7 +61,7 @@ async function HomePage() {
               ["3", "Get a quotation", "Download an instant quote, or wait for Profield to reply to your enquiry."],
             ].map(([step, title, copy]) => (
               <li key={step} className="card p-5">
-                <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-sm font-bold text-white">{step}</span>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-blue text-sm font-bold text-white">{step}</span>
                 <h3 className="mt-4 text-lg font-bold">{title}</h3>
                 <p className="mt-2 text-sm leading-6 text-muted">{copy}</p>
               </li>
@@ -73,7 +73,7 @@ async function HomePage() {
       <section className="wrap py-14">
         <div className="mb-6 flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Portfolio</p>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Portfolio</p>
             <h2 className="display mt-1 text-3xl">Featured work</h2>
           </div>
           <Link href="/portfolio" className="text-sm font-bold no-underline">View Our Work</Link>
@@ -90,13 +90,13 @@ async function HomePage() {
         </div>
       </section>
 
-      <section className="bg-ink py-14 text-white">
+      <section className="bg-blue py-14 text-white">
         <div className="wrap grid items-center gap-8 md:grid-cols-2">
           <div className="relative aspect-[16/10] overflow-hidden rounded-[22px]">
             <Photo src="/images/about-team.jpg" alt="Finishing a printed signboard" className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
           </div>
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-white/60">About Profield</p>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-white/90">About Profield</p>
             <h2 className="display mt-2 text-3xl">A local branding and print shop</h2>
             <p className="mt-4 leading-7 text-white/80">{settings.about}</p>
             <p className="mt-3 leading-7 text-white/80">{settings.difference}</p>
@@ -106,7 +106,7 @@ async function HomePage() {
       </section>
 
       <section className="wrap py-14">
-        <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Contact</p>
+        <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Contact</p>
         <h2 className="display mt-1 text-3xl">Visit, call or WhatsApp</h2>
         <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="card p-5">

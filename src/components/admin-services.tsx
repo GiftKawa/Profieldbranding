@@ -117,7 +117,7 @@ export function AdminServices({ categories, services }: { categories: Category[]
           >
             <span className="flex items-start justify-between gap-3">
               <span className="block font-bold">{service.name}</span>
-              {form.id === service.id ? <span className="text-sm font-bold text-red">Editing</span> : null}
+              {form.id === service.id ? <span className="text-sm font-bold text-blue">Editing</span> : null}
             </span>
             <span className="text-sm text-muted">
               {service.category_name} · {service.quote_mode === "instant" ? "Instant quote" : "Custom enquiry"} · {service.published ? "Published" : "Draft"}

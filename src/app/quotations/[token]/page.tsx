@@ -22,13 +22,13 @@ async function QuotationPage({ params }: { params: Promise<{ token: string }> })
   return (
     <main className="wrap py-12">
       <article className="quote-sheet card mx-auto max-w-3xl p-6 md:p-8">
-        <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Quotation</p>
+        <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Quotation</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
           <h1 className="display text-4xl">{quote.quote_number}</h1>
           <p className="text-sm text-muted">{formatDate(quote.created_at)}</p>
         </div>
         {quote.accepted_at ? <p className="mt-3 text-sm font-bold">Accepted on {formatDate(quote.accepted_at)}</p> : null}
-        <Image src="/images/profield-logo.jpg" alt={settings.business_name} width={180} height={66} className="mt-4 h-14 w-auto" />
+        <Image src="/images/profield-logo.png" alt={settings.business_name} width={180} height={66} className="mt-4 h-14 w-auto" />
         <p className="text-sm text-muted">{settings.address}</p>
         <p className="mt-2 text-sm"><PhoneLink phone={settings.phone} /></p>
         {settings.phone_alt ? <p className="text-sm"><PhoneLink phone={settings.phone_alt} /></p> : null}

@@ -13,7 +13,7 @@ async function ServicePage({ params }: { params: Promise<{ category: string; ser
 
   return (
     <main className="wrap py-12">
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">{service.category_name}</p>
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">{service.category_name}</p>
       <h1 className="display mt-2 text-4xl">{service.name}</h1>
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[22px]">

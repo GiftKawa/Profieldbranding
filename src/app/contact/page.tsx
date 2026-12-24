@@ -9,7 +9,7 @@ async function ContactPage() {
 
   return (
     <main className="wrap py-12">
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Contact</p>
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Contact</p>
       <h1 className="display mt-2 text-4xl">Talk to Profield</h1>
       <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="card space-y-4 p-5">
