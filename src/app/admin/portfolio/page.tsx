@@ -1,8 +1,10 @@
 import { AdminPortfolio } from "@/components/admin-portfolio";
 import { PageFrame } from "@/components/page-frame";
+import { requireAdminPage } from "@/lib/admin-auth";
 import { getCategories, getPortfolio } from "@/lib/catalog";
 
 async function PortfolioAdmin() {
+  await requireAdminPage();
   const [categories, items] = await Promise.all([getCategories(false), getPortfolio(false)]);
   return (
     <main>

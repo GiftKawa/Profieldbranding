@@ -31,7 +31,7 @@ export function StaffLogin() {
   return (
     <main className="mx-auto max-w-md px-4 py-16">
       <h1 className="display text-3xl">Staff sign in</h1>
-      <p className="mt-3 leading-7 text-muted">Sign in to manage services, quotations, enquiries and the portfolio.</p>
+      <p className="mt-3 leading-7 text-muted">Sign in to accept quotations, reply to enquiries, or manage the website.</p>
       <form className="card mt-6 grid gap-4 p-5" onSubmit={(event) => void submit(event)}>
         <label className="field">
           Email

@@ -1,8 +1,8 @@
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { getEnquiries, getQuotations } from "@/lib/catalog";
 
 export async function GET(request: Request) {
-  const denied = await requireAdmin(request);
+  const denied = await requireStaff(request);
   if (denied) return denied;
   const [enquiries, quotations] = await Promise.all([getEnquiries(), getQuotations()]);
   return Response.json({

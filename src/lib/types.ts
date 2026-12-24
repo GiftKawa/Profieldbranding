@@ -115,6 +115,7 @@ export type Quotation = {
   terms: string;
   items: QuoteLine[];
   accepted_at: string | null;
+  accepted_by: string;
   created_at: string;
 };
 

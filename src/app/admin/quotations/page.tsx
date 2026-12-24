@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AcceptQuoteStaff } from "@/components/accept-quote-staff";
 import { PageFrame } from "@/components/page-frame";
 import { PhoneLink, WhatsAppLink } from "@/components/contact-links";
 import { getQuotations } from "@/lib/catalog";
@@ -18,7 +19,13 @@ async function QuotationsAdmin() {
                 <p className="font-bold">{quote.quote_number} · {money(quote.total)}</p>
                 <p className="text-sm text-muted">{quote.customer_name} · <PhoneLink phone={quote.customer_phone} /></p>
                 <p className="text-sm text-muted">{quote.service_name} · {formatDate(quote.created_at)}</p>
-                <p className="text-sm font-bold">{quote.accepted_at ? "Accepted" : "Not accepted yet"}</p>
+                <p className="text-sm font-bold">
+                  {quote.accepted_at
+                    ? quote.accepted_by === "customer"
+                      ? "Accepted by the customer"
+                      : "Accepted"
+                    : "Not accepted yet"}
+                </p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <WhatsAppLink
@@ -28,6 +35,7 @@ async function QuotationsAdmin() {
                   className="btn btn-whatsapp min-h-10 text-sm"
                 />
                 <Link href={`/quotations/${quote.public_token}`} className="btn btn-line min-h-10 text-sm">Open</Link>
+                <AcceptQuoteStaff id={quote.id} accepted={Boolean(quote.accepted_at)} />
               </div>
             </div>
           </article>

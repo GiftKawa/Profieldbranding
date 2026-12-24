@@ -4,18 +4,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { ReactNode } from "react";
+import { NotificationBell } from "@/components/notification-bell";
+import type { StaffRole } from "@/lib/staff-auth";
 
 const links = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/categories", label: "Categories" },
-  { href: "/admin/services", label: "Services" },
-  { href: "/admin/quotations", label: "Quotations" },
-  { href: "/admin/enquiries", label: "Enquiries" },
-  { href: "/admin/portfolio", label: "Portfolio" },
-  { href: "/admin/settings", label: "Settings" },
+  { href: "/admin", label: "Dashboard", adminOnly: false },
+  { href: "/admin/categories", label: "Categories", adminOnly: true },
+  { href: "/admin/services", label: "Services", adminOnly: true },
+  { href: "/admin/quotations", label: "Quotations", adminOnly: false },
+  { href: "/admin/enquiries", label: "Enquiries", adminOnly: false },
+  { href: "/admin/portfolio", label: "Portfolio", adminOnly: true },
+  { href: "/admin/settings", label: "Settings", adminOnly: true },
+  { href: "/admin/employees", label: "Staff", adminOnly: true },
 ];
 
-export function AdminShell({ viewerName, children }: { viewerName: string; children: ReactNode }) {
+export function AdminShell({
+  viewerName,
+  role,
+  children,
+}: {
+  viewerName: string;
+  role: StaffRole;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const router = useRouter();
 
@@ -32,13 +43,13 @@ export function AdminShell({ viewerName, children }: { viewerName: string; child
         <Link href="/" className="inline-block rounded-lg bg-white px-1.5 py-1 no-underline">
           <Image src="/images/profield-logo.png" alt="Profield Company Branding" width={132} height={48} className="h-10 w-auto" />
         </Link>
-        <p className="mt-2 text-sm font-bold">Profield admin</p>
+        <p className="mt-2 text-sm font-bold">{role === "admin" ? "Profield admin" : "Profield staff"}</p>
         <p className="mt-1 text-xs text-white/60">{viewerName}</p>
         <button type="button" className="mt-3 text-left text-xs font-semibold text-white/80" onClick={() => void signOut()}>
           Sign out
         </button>
         <nav className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-1">
-          {links.map((link) => {
+          {links.filter((link) => role === "admin" || !link.adminOnly).map((link) => {
             const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
             return (
               <Link
@@ -52,7 +63,12 @@ export function AdminShell({ viewerName, children }: { viewerName: string; child
           })}
         </nav>
       </aside>
-      <div className="px-4 py-6 md:px-8">{children}</div>
+      <div className="px-4 py-6 md:px-8">
+        <div className="mb-4 flex justify-end">
+          <NotificationBell />
+        </div>
+        {children}
+      </div>
     </div>
   );
 }

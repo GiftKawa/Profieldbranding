@@ -1,8 +1,10 @@
 import { AdminCategories } from "@/components/admin-categories";
 import { PageFrame } from "@/components/page-frame";
+import { requireAdminPage } from "@/lib/admin-auth";
 import { getCategories } from "@/lib/catalog";
 
 async function CategoriesAdmin() {
+  await requireAdminPage();
   const categories = await getCategories(false);
   return (
     <main>

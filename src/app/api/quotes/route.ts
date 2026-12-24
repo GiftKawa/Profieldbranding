@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { getServices, getSettings } from "@/lib/catalog";
 import { sql } from "@/lib/db";
+import { addNotification } from "@/lib/notifications";
 import { priceQuoteItems, type QuoteItemRequest, type QuoteSelection } from "@/lib/pricing";
 import { cleanMultiline, cleanText, isPhone } from "@/lib/validation";
 
@@ -124,6 +125,7 @@ export async function POST(request: Request) {
       JSON.stringify(priced.lines),
     ],
   );
+  await addNotification("quotation", "New quotation", `${quoteNumber} · ${customerName}`, "/admin/quotations");
 
   return Response.json({ token, quoteNumber, total: priced.total });
 }

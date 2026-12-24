@@ -1,8 +1,10 @@
 import { AdminSettings } from "@/components/admin-settings";
 import { PageFrame } from "@/components/page-frame";
+import { requireAdminPage } from "@/lib/admin-auth";
 import { getSettings } from "@/lib/catalog";
 
 async function SettingsAdmin() {
+  await requireAdminPage();
   const settings = await getSettings();
   return (
     <main>

@@ -6,16 +6,20 @@ const scrypt = promisify(scryptCallback);
 const cookieName = "profield_staff";
 const sessionSeconds = 60 * 60 * 12;
 
+export type StaffRole = "admin" | "employee";
+
 type StaffAccount = {
   email: string;
   password_hash: string;
   display_name: string;
+  role: StaffRole;
 };
 
 export type StaffSession = {
   verified: boolean;
   name: string;
   email: string;
+  role: StaffRole | "";
 };
 
 function authSecret(): string {
@@ -55,7 +59,7 @@ async function passwordMatches(password: string, stored: string): Promise<boolea
 }
 
 export async function readStaffSession(headers: Headers): Promise<StaffSession> {
-  const empty = { verified: false, name: "", email: "" };
+  const empty = { verified: false, name: "", email: "", role: "" as const };
   if (authSecret() === "") return empty;
   const token = readCookie(headers);
   const lastDot = token.lastIndexOf(".");
@@ -71,19 +75,20 @@ export async function readStaffSession(headers: Headers): Promise<StaffSession> 
   const email = payload.slice(0, split);
   const expiresAt = Number(payload.slice(split + 1));
   if (!email || !Number.isFinite(expiresAt) || expiresAt < Date.now() / 1000) return empty;
-  const rows = await sql<{ display_name: string }>(
-    "select display_name from staff_accounts where email = $1",
+  const rows = await sql<{ display_name: string; role: StaffRole }>(
+    "select display_name, role from staff_accounts where email = $1",
     [email],
   );
   if (!rows[0]) return empty;
-  return { verified: true, name: rows[0].display_name, email };
+  const role = rows[0].role === "admin" ? "admin" : "employee";
+  return { verified: true, name: rows[0].display_name, email, role };
 }
 
 export async function signInStaff(email: string, password: string): Promise<string | null> {
   if (authSecret() === "") return null;
   const normalized = email.trim().toLowerCase();
   const rows = await sql<StaffAccount>(
-    "select email, password_hash, display_name from staff_accounts where email = $1",
+    "select email, password_hash, display_name, role from staff_accounts where email = $1",
     [normalized],
   );
   const account = rows[0];
