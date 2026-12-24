@@ -50,7 +50,7 @@ export function SendInvoice({
       {message ? (
         <p className="text-sm font-bold">{message}</p>
       ) : mailReady ? null : (
-        <p className="text-sm font-bold">Invoice email is not ready yet. The Gmail app password still needs to be added.</p>
+        <p className="text-sm font-bold">Invoice email is not ready yet. The Resend key still needs to be added.</p>
       )}
       <button type="submit" className="btn btn-primary" disabled={pending}>
         {pending ? "Sending…" : "Send invoice"}

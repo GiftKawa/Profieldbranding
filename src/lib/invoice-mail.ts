@@ -1,4 +1,3 @@
-import nodemailer from "nodemailer";
 import { money } from "@/lib/format";
 import { hasBankingDetails, invoiceLines } from "@/lib/quotation";
 import type { Invoice, Settings } from "@/lib/types";
@@ -11,12 +10,12 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;");
 }
 
-function mailPassword(): string {
-  return process.env.MAIL_APP_PASSWORD?.trim() ?? "";
+function resendKey(): string {
+  return process.env.RESEND_API_KEY?.trim() ?? "";
 }
 
 export function invoiceMailReady(): boolean {
-  return mailPassword().length > 0;
+  return resendKey().length > 0;
 }
 
 function lineText(invoice: Invoice): string {
@@ -106,31 +105,34 @@ export async function sendInvoiceEmail(options: {
   to: string;
   viewUrl: string;
 }) {
-  const password = mailPassword();
+  const key = resendKey();
   const fromEmail = options.settings.invoice_from_email.trim().toLowerCase();
   const fromName = options.settings.invoice_from_name.trim() || options.settings.business_name;
-  const user = process.env.MAIL_USER?.trim().toLowerCase() || "riba.josias@gmail.com";
-  if (!password || !fromEmail) {
-    throw new Error("Invoice email is not ready yet. The Gmail app password still needs to be added.");
+  if (!key || !fromEmail) {
+    throw new Error("Invoice email is not ready yet. The Resend key still needs to be added.");
   }
-  if (fromEmail !== user) {
-    throw new Error("The invoice sender must stay as the Gmail account until another sending address is set up.");
+  if (!fromEmail.endsWith("@profieldbranding.co.za")) {
+    throw new Error("The invoice sender must be an address on profieldbranding.co.za.");
   }
 
   const message = invoiceEmail(options.invoice, options.settings, options.viewUrl);
-  const transport = nodemailer.createTransport({
-    host: "smtp.gmail.com",
-    port: 465,
-    secure: true,
-    auth: { user, pass: password },
+  const replyTo = options.settings.email.trim() || "riba.josias@gmail.com";
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${key}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: `${fromName.replace(/[<>"]/g, "")} <${fromEmail}>`,
+      to: [options.to],
+      reply_to: replyTo,
+      subject: message.subject,
+      text: message.text,
+      html: message.html,
+    }),
   });
-
-  await transport.sendMail({
-    from: `"${fromName.replace(/"/g, "")}" <${fromEmail}>`,
-    replyTo: fromEmail,
-    to: options.to,
-    subject: message.subject,
-    text: message.text,
-    html: message.html,
-  });
+  if (!response.ok) {
+    throw new Error("Could not send that invoice email.");
+  }
 }

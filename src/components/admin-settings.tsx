@@ -27,7 +27,7 @@ export function AdminSettings({ settings }: { settings: Settings }) {
     branchCode: settings.branch_code ?? "",
     accountType: settings.account_type ?? "",
     bankingNote: settings.banking_note ?? "",
-    invoiceFromEmail: settings.invoice_from_email ?? "riba.josias@gmail.com",
+    invoiceFromEmail: settings.invoice_from_email ?? "noreply@profieldbranding.co.za",
     invoiceFromName: settings.invoice_from_name ?? "Profield Company Branding",
   });
   const [message, setMessage] = useState("");
@@ -56,7 +56,7 @@ export function AdminSettings({ settings }: { settings: Settings }) {
       <label className="field">Email<input value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
       <label className="field">Invoice sender name<input value={form.invoiceFromName} onChange={(event) => setForm({ ...form, invoiceFromName: event.target.value })} /></label>
       <label className="field">Invoice sender email<input type="email" value={form.invoiceFromEmail} onChange={(event) => setForm({ ...form, invoiceFromEmail: event.target.value })} /></label>
-      <p className="text-sm text-muted">Invoices are sent from this address. It can be changed later. Sending currently uses the Gmail account set up for the site.</p>
+      <p className="text-sm text-muted">Invoices are sent from this address. Use an address on profieldbranding.co.za. It can be changed later.</p>
       <label className="field">Address<input value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} /></label>
       <label className="field">Directions<textarea rows={3} value={form.directions} onChange={(event) => setForm({ ...form, directions: event.target.value })} /></label>
       <div className="grid gap-3 sm:grid-cols-2">

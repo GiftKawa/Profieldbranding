@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     await sendInvoiceEmail({ invoice, settings, to: email, viewUrl });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
-    if (message.includes("app password") || message.includes("Gmail account")) {
+    if (message.includes("Resend key") || message.includes("profieldbranding.co.za")) {
       return Response.json({ error: message }, { status: 503 });
     }
     return Response.json({ error: "Could not send that invoice email." }, { status: 502 });
