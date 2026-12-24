@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/admin-auth";
 import { hashPassword, readStaffSession, type StaffRole } from "@/lib/staff-auth";
+import { randomBytes } from "node:crypto";
 import { sql } from "@/lib/db";
 import { cleanText } from "@/lib/validation";
 
@@ -8,6 +9,7 @@ type EmployeeRow = {
   email: string;
   display_name: string;
   role: StaffRole;
+  password_set: boolean;
   created_at: string;
 };
 
@@ -19,7 +21,7 @@ export async function GET(request: Request) {
   const denied = await requireAdmin(request);
   if (denied) return denied;
   const rows = await sql<EmployeeRow>(
-    `select id, email, display_name, role, created_at::text as created_at
+    `select id, email, display_name, role, password_set, created_at::text as created_at
      from staff_accounts
      order by role, display_name, email`,
   );
@@ -32,16 +34,16 @@ export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const email = cleanText(body?.email, 120).toLowerCase();
   const displayName = cleanText(body?.displayName, 80);
-  const password = typeof body?.password === "string" ? body.password : "";
   const role = readRole(body?.role);
-  if (!email.includes("@") || displayName.length < 2 || password.length < 8) {
-    return Response.json({ error: "Add a name, email and a password of at least 8 characters." }, { status: 400 });
+  if (!email.includes("@") || displayName.length < 2) {
+    return Response.json({ error: "Add a name and email." }, { status: 400 });
   }
   const existing = await sql<{ id: number }>("select id from staff_accounts where email = $1", [email]);
   if (existing[0]) return Response.json({ error: "That email already has a staff account." }, { status: 409 });
-  const passwordHash = await hashPassword(password);
+  const passwordHash = await hashPassword(randomBytes(24).toString("base64url"));
   await sql(
-    `insert into staff_accounts (email, password_hash, display_name, role) values ($1, $2, $3, $4)`,
+    `insert into staff_accounts (email, password_hash, display_name, role, password_set)
+     values ($1, $2, $3, $4, false)`,
     [email, passwordHash, displayName, role],
   );
   return Response.json({ ok: true });

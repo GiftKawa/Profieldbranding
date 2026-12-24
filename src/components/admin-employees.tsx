@@ -8,13 +8,13 @@ type Employee = {
   email: string;
   display_name: string;
   role: "admin" | "employee";
+  password_set: boolean;
 };
 
 export function AdminEmployees({ employees, currentEmail }: { employees: Employee[]; currentEmail: string }) {
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
   const [role, setRole] = useState<"admin" | "employee">("employee");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -26,7 +26,7 @@ export function AdminEmployees({ employees, currentEmail }: { employees: Employe
     const response = await fetch("/api/admin/employees", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ displayName, email, password, role }),
+      body: JSON.stringify({ displayName, email, role }),
     });
     const body = (await response.json()) as { error?: string };
     setPending(false);
@@ -36,7 +36,6 @@ export function AdminEmployees({ employees, currentEmail }: { employees: Employe
     }
     setDisplayName("");
     setEmail("");
-    setPassword("");
     setRole("employee");
     router.refresh();
   }
@@ -65,6 +64,7 @@ export function AdminEmployees({ employees, currentEmail }: { employees: Employe
               <p className="font-bold">{employee.display_name}</p>
               <p className="text-sm text-muted">{employee.email}</p>
               <p className="text-sm font-bold">{employee.role === "admin" ? "Admin" : "Employee"}</p>
+              {employee.password_set ? null : <p className="text-sm text-muted">Waiting for first sign-in</p>}
             </div>
             {employee.email === currentEmail ? (
               <p className="text-sm text-muted">Signed in</p>
@@ -80,7 +80,6 @@ export function AdminEmployees({ employees, currentEmail }: { employees: Employe
         <h2 className="font-bold">Add staff</h2>
         <label className="field">Name<input value={displayName} onChange={(event) => setDisplayName(event.target.value)} required /></label>
         <label className="field">Email<input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required /></label>
-        <label className="field">Password<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} minLength={8} required /></label>
         <label className="field">
           Role
           <select value={role} onChange={(event) => setRole(event.target.value === "admin" ? "admin" : "employee")}>
@@ -88,7 +87,7 @@ export function AdminEmployees({ employees, currentEmail }: { employees: Employe
             <option value="admin">Admin</option>
           </select>
         </label>
-        <p className="text-sm text-muted">Employees can accept quotations and reply to enquiries. Admins can also manage the website and staff accounts.</p>
+        <p className="text-sm text-muted">They set their own password the first time they sign in. Employees can accept quotations and reply to enquiries. Admins can also manage the website and staff accounts.</p>
         {error ? <p className="text-sm font-bold text-red">{error}</p> : null}
         <button className="btn btn-primary" type="submit" disabled={pending}>{pending ? "Saving…" : "Add staff"}</button>
       </form>

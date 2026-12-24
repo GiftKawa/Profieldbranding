@@ -13,6 +13,7 @@ type StaffAccount = {
   password_hash: string;
   display_name: string;
   role: StaffRole;
+  password_set: boolean;
 };
 
 export type StaffSession = {
@@ -84,17 +85,45 @@ export async function readStaffSession(headers: Headers): Promise<StaffSession> 
   return { verified: true, name: rows[0].display_name, email, role };
 }
 
+export async function staffNeedsPassword(email: string): Promise<boolean> {
+  const normalized = email.trim().toLowerCase();
+  const rows = await sql<{ password_set: boolean }>(
+    "select password_set from staff_accounts where email = $1",
+    [normalized],
+  );
+  return Boolean(rows[0] && rows[0].password_set === false);
+}
+
 export async function signInStaff(email: string, password: string): Promise<string | null> {
   if (authSecret() === "") return null;
   const normalized = email.trim().toLowerCase();
   const rows = await sql<StaffAccount>(
-    "select email, password_hash, display_name, role from staff_accounts where email = $1",
+    "select email, password_hash, display_name, role, password_set from staff_accounts where email = $1",
     [normalized],
   );
   const account = rows[0];
-  if (!account || !(await passwordMatches(password, account.password_hash))) return null;
+  if (!account || account.password_set === false || !(await passwordMatches(password, account.password_hash))) return null;
+  return sessionToken(account.email);
+}
+
+export async function setFirstPassword(email: string, password: string): Promise<string | null> {
+  if (authSecret() === "") return null;
+  const normalized = email.trim().toLowerCase();
+  const passwordHash = await hashPassword(password);
+  const rows = await sql<{ email: string }>(
+    `update staff_accounts
+     set password_hash = $2, password_set = true
+     where email = $1 and password_set = false
+     returning email`,
+    [normalized, passwordHash],
+  );
+  if (!rows[0]) return null;
+  return sessionToken(rows[0].email);
+}
+
+function sessionToken(email: string): string {
   const expiresAt = Math.floor(Date.now() / 1000) + sessionSeconds;
-  return cookieValue(account.email, expiresAt);
+  return cookieValue(email, expiresAt);
 }
 
 export function staffCookie(token: string): string {
