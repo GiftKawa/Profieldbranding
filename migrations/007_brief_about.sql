@@ -1,0 +1,8 @@
+update settings
+set business_name = 'Profield Company Branding',
+    tagline = 'Your Brand. Our Passion.',
+    about = 'Profield Company Branding is a South African branding, signage and printing company providing professional visual branding solutions to businesses, mining companies, corporate organisations, government institutions and individuals. Our objective is to help clients build strong, recognisable brand identities through quality workmanship, creative designs and professional installations.',
+    difference = 'Customised branding solutions; high-quality materials and workmanship; competitive pricing; corporate, commercial and industrial branding; comprehensive service from design to production and installation; commitment to customer satisfaction.',
+    hours = E'Monday to Friday: 08:00–17:00\nSaturday: By appointment\nSunday and public holidays: Closed',
+    quotation_terms = 'Quotations are valid for 14 days. A 70% deposit is required before production commences. The remaining 30% is payable before collection, delivery or installation, unless otherwise agreed in writing. Production commences upon receipt of the deposit and approval of artwork. Delivery and installation charges are quoted separately where applicable. Custom-made and personalised products cannot be returned for a change of mind, subject to applicable consumer protection laws. Additional artwork changes may attract additional charges. Corporate clients with approved credit facilities may qualify for alternative payment arrangements. This quotation is based on the options selected. Prices are in South African rand. A quotation does not reserve production time until Profield Company Branding confirms the order.'
+where id = 1;

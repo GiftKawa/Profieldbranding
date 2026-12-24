@@ -1,6 +1,6 @@
+import { LinkedDirections, PhoneLink, WhatsAppLink } from "@/components/contact-links";
 import { PageFrame } from "@/components/page-frame";
 import { getSettings } from "@/lib/catalog";
-import { phoneHref, whatsappHref } from "@/lib/format";
 
 async function ContactPage() {
   const settings = await getSettings();
@@ -9,18 +9,24 @@ async function ContactPage() {
 
   return (
     <main className="wrap py-12">
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">Contact</p>
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Contact</p>
       <h1 className="display mt-2 text-4xl">Talk to Profield</h1>
       <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="card space-y-4 p-5">
           <div>
             <p className="font-bold">WhatsApp</p>
-            <a href={whatsappHref(settings.whatsapp, "Hello Profield, I would like a quote.")}>{settings.phone}</a>
+            <div className="mt-2">
+              <WhatsAppLink whatsapp={settings.whatsapp} label={`WhatsApp ${settings.phone}`} text="Hello Profield, I would like a quote." />
+            </div>
           </div>
           <div>
             <p className="font-bold">Phone</p>
-            <p><a href={phoneHref(settings.phone)}>{settings.phone}</a></p>
-            {settings.phone_alt ? <p><a href={phoneHref(settings.phone_alt)}>{settings.phone_alt}</a></p> : null}
+            <p><PhoneLink phone={settings.phone} /></p>
+            {settings.phone_alt ? <p><PhoneLink phone={settings.phone_alt} /></p> : null}
+          </div>
+          <div>
+            <p className="font-bold">Facebook</p>
+            <a href="https://www.facebook.com/profile.php?id=100067460181052" target="_blank" rel="noreferrer">Profield Company Branding on Facebook</a>
           </div>
           <div>
             <p className="font-bold">Opening hours</p>
@@ -29,12 +35,14 @@ async function ContactPage() {
           <div>
             <p className="font-bold">Map and directions</p>
             <p className="text-sm leading-6 text-muted">{settings.address}</p>
-            <p className="mt-2 text-sm leading-6 text-muted">{settings.directions}</p>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              <LinkedDirections text={settings.directions} phones={[settings.phone, settings.phone_alt]} />
+            </p>
             <a className="btn btn-line mt-4" href={directions} target="_blank" rel="noreferrer">Get directions</a>
           </div>
         </div>
         <div className="overflow-hidden rounded-[22px] border border-line">
-          <iframe title="Map of Profield Branding" src={mapSrc} className="h-[420px] w-full border-0" loading="lazy" />
+          <iframe title="Map of Profield Company Branding" src={mapSrc} className="h-[420px] w-full border-0" loading="lazy" />
         </div>
       </div>
     </main>

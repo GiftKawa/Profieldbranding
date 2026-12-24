@@ -14,13 +14,14 @@ export function PortfolioGallery({ categories, items }: { categories: Category[]
   return (
     <div className="mt-8">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={`btn min-h-10 shrink-0 px-4 text-sm ${active === "all" ? "btn-ink" : "btn-line"}`} onClick={() => setActive("all")}>
+        <button type="button" aria-pressed={active === "all"} className={`btn min-h-10 shrink-0 px-4 text-sm ${active === "all" ? "btn-ink" : "btn-line"}`} onClick={() => setActive("all")}>
           All
         </button>
         {categories.map((category) => (
           <button
             key={category.id}
             type="button"
+            aria-pressed={active === category.slug}
             className={`btn min-h-10 shrink-0 px-4 text-sm ${active === category.slug ? "btn-ink" : "btn-line"}`}
             onClick={() => setActive(category.slug)}
           >

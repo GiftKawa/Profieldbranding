@@ -3,6 +3,7 @@ import { sql } from "./db";
 import type {
   Category,
   Choice,
+  ChoiceSize,
   Enquiry,
   PortfolioItem,
   Question,
@@ -47,16 +48,24 @@ async function attachQuestions(services: ServiceRow[]): Promise<Service[]> {
   if (services.length === 0) return [];
   const ids = services.map((service) => service.id);
   const questions = await sql<Question>(
-    `select id, service_id, prompt, help_text, sort_order from service_questions
+    `select id, service_id, prompt, help_text, sort_order, answer_kind from service_questions
      where service_id = any($1::int[]) order by sort_order, id`,
     [ids],
   );
   const questionIds = questions.map((question) => question.id);
   const choices = questionIds.length
-    ? await sql<Choice>(
-        `select id, question_id, label, price_delta::text, sort_order from service_choices
+    ? await sql<Omit<Choice, "sizes">>(
+        `select id, question_id, label, price_delta::text, sort_order, ask_quantity from service_choices
          where question_id = any($1::int[]) order by sort_order, id`,
         [questionIds],
+      )
+    : [];
+  const choiceIds = choices.map((choice) => choice.id);
+  const sizes = choiceIds.length
+    ? await sql<ChoiceSize>(
+        `select id, choice_id, label, price_delta::text, sort_order from service_choice_sizes
+         where choice_id = any($1::int[]) order by sort_order, id`,
+        [choiceIds],
       )
     : [];
 
@@ -67,7 +76,14 @@ async function attachQuestions(services: ServiceRow[]): Promise<Service[]> {
       .filter((question) => question.service_id === service.id)
       .map((question) => ({
         ...question,
-        choices: choices.filter((choice) => choice.question_id === question.id),
+        answer_kind: question.answer_kind === "quantity" || question.answer_kind === "multi" ? question.answer_kind : "single",
+        choices: choices
+          .filter((choice) => choice.question_id === question.id)
+          .map((choice) => ({
+            ...choice,
+            ask_quantity: Boolean(choice.ask_quantity),
+            sizes: sizes.filter((size) => size.choice_id === choice.id),
+          })),
       })),
   }));
 }
@@ -135,7 +151,7 @@ export async function getQuotations(): Promise<Quotation[]> {
   return sql<Quotation>(
     `select id, public_token, quote_number, service_id, service_name, category_name, selections,
             total::text as total, customer_name, customer_phone, customer_email, notes, terms,
-            created_at::text as created_at
+            items, accepted_at::text as accepted_at, accepted_by, created_at::text as created_at
      from quotations order by created_at desc`,
   );
 }
@@ -145,7 +161,7 @@ export async function getQuotationByToken(token: string): Promise<Quotation | nu
   const rows = await sql<Quotation>(
     `select id, public_token, quote_number, service_id, service_name, category_name, selections,
             total::text as total, customer_name, customer_phone, customer_email, notes, terms,
-            created_at::text as created_at
+            items, accepted_at::text as accepted_at, accepted_by, created_at::text as created_at
      from quotations where public_token = $1`,
     [token],
   );
@@ -157,7 +173,7 @@ export async function getQuotationById(id: number): Promise<Quotation | null> {
   const rows = await sql<Quotation>(
     `select id, public_token, quote_number, service_id, service_name, category_name, selections,
             total::text as total, customer_name, customer_phone, customer_email, notes, terms,
-            created_at::text as created_at
+            items, accepted_at::text as accepted_at, accepted_by, created_at::text as created_at
      from quotations where id = $1`,
     [id],
   );

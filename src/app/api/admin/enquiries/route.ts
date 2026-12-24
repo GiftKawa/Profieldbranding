@@ -1,16 +1,16 @@
-import { requireAdmin } from "@/lib/admin-auth";
+import { requireStaff } from "@/lib/admin-auth";
 import { getEnquiries } from "@/lib/catalog";
 import { sql } from "@/lib/db";
 import { cleanMultiline } from "@/lib/validation";
 
 export async function GET(request: Request) {
-  const denied = await requireAdmin(request);
+  const denied = await requireStaff(request);
   if (denied) return denied;
   return Response.json(await getEnquiries());
 }
 
 export async function PATCH(request: Request) {
-  const denied = await requireAdmin(request);
+  const denied = await requireStaff(request);
   if (denied) return denied;
   const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
   const id = Number(body?.id);

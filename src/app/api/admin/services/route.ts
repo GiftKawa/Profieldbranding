@@ -3,11 +3,19 @@ import { getServiceById, getServices } from "@/lib/catalog";
 import { sql } from "@/lib/db";
 import { cleanMultiline, cleanText, isImagePath, slugify } from "@/lib/validation";
 
+type SizeInput = { label?: unknown; priceDelta?: unknown };
+type ChoiceInput = { label?: unknown; priceDelta?: unknown; askQuantity?: unknown; sizes?: SizeInput[] };
 type QuestionInput = {
   prompt?: unknown;
   helpText?: unknown;
-  choices?: { label?: unknown; priceDelta?: unknown }[];
+  answerKind?: unknown;
+  choices?: ChoiceInput[];
 };
+
+function answerKind(value: unknown): "single" | "quantity" | "multi" {
+  if (value === "quantity" || value === "multi") return value;
+  return "single";
+}
 
 export async function GET(request: Request) {
   const denied = await requireAdmin(request);
@@ -27,21 +35,34 @@ async function saveQuestions(serviceId: number, questions: QuestionInput[]) {
   for (const [index, question] of questions.slice(0, 8).entries()) {
     const prompt = cleanText(question.prompt, 80);
     if (!prompt) continue;
+    const kind = answerKind(question.answerKind);
     const inserted = await sql<{ id: number }>(
-      `insert into service_questions (service_id, prompt, help_text, sort_order)
-       values ($1,$2,$3,$4) returning id`,
-      [serviceId, prompt, cleanText(question.helpText, 160), index + 1],
+      `insert into service_questions (service_id, prompt, help_text, sort_order, answer_kind)
+       values ($1,$2,$3,$4,$5) returning id`,
+      [serviceId, prompt, cleanText(question.helpText, 160), index + 1, kind],
     );
     const questionId = inserted[0].id;
+    if (kind === "quantity") continue;
     const choices = Array.isArray(question.choices) ? question.choices.slice(0, 12) : [];
     for (const [choiceIndex, choice] of choices.entries()) {
       const label = cleanText(choice.label, 80);
       if (!label) continue;
       const price = Number(choice.priceDelta);
-      await sql(
-        `insert into service_choices (question_id, label, price_delta, sort_order) values ($1,$2,$3,$4)`,
-        [questionId, label, Number.isFinite(price) ? price : 0, choiceIndex + 1],
+      const saved = await sql<{ id: number }>(
+        `insert into service_choices (question_id, label, price_delta, sort_order, ask_quantity)
+         values ($1,$2,$3,$4,$5) returning id`,
+        [questionId, label, Number.isFinite(price) ? price : 0, choiceIndex + 1, Boolean(choice.askQuantity) || kind === "multi"],
       );
+      const sizes = Array.isArray(choice.sizes) ? choice.sizes.slice(0, 8) : [];
+      for (const [sizeIndex, size] of sizes.entries()) {
+        const sizeLabel = cleanText(size.label, 80);
+        if (!sizeLabel) continue;
+        const sizePrice = Number(size.priceDelta);
+        await sql(
+          `insert into service_choice_sizes (choice_id, label, price_delta, sort_order) values ($1,$2,$3,$4)`,
+          [saved[0].id, sizeLabel, Number.isFinite(sizePrice) ? sizePrice : 0, sizeIndex + 1],
+        );
+      }
     }
   }
 }

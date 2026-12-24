@@ -16,8 +16,8 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Profield Branding | Jane Furse",
-  description: "Branding, signs, banners and printing from Profield Branding in Jane Furse.",
+  title: "Profield Company Branding | Jane Furse",
+  description: "Branding, signage and printing from Profield Company Branding in Jane Furse.",
 };
 
 async function Chrome({ children }: { children: React.ReactNode }) {
@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${manrope.variable} ${fraunces.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Suspense fallback={<div className="min-h-16 bg-ink" />}>
+        <Suspense fallback={<div className="min-h-20 bg-white" />}>
           <Chrome>{children}</Chrome>
         </Suspense>
       </body>

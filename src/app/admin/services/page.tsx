@@ -1,8 +1,10 @@
 import { AdminServices } from "@/components/admin-services";
 import { PageFrame } from "@/components/page-frame";
+import { requireAdminPage } from "@/lib/admin-auth";
 import { getCategories, getServices } from "@/lib/catalog";
 
 async function ServicesAdmin() {
+  await requireAdminPage();
   const [categories, services] = await Promise.all([getCategories(false), getServices({ publishedOnly: false })]);
   return (
     <main>

@@ -58,28 +58,27 @@ export function AdminCategories({ categories }: { categories: Category[] }) {
           <button
             key={category.id}
             type="button"
-            className="card flex items-center justify-between p-4 text-left"
-            onClick={() =>
-              {
-                setError("");
-                setStatus("");
-                setForm({
-                  id: category.id,
-                  name: category.name,
-                  slug: category.slug,
-                  summary: category.summary,
-                  imagePath: category.image_path,
-                  sortOrder: category.sort_order,
-                  published: category.published,
-                });
-              }
-            }
+            aria-pressed={form.id === category.id}
+            className="choice-card flex items-center justify-between p-4"
+            onClick={() => {
+              setError("");
+              setStatus("");
+              setForm({
+                id: category.id,
+                name: category.name,
+                slug: category.slug,
+                summary: category.summary,
+                imagePath: category.image_path,
+                sortOrder: category.sort_order,
+                published: category.published,
+              });
+            }}
           >
             <span>
               <span className="block font-bold">{category.name}</span>
               <span className="text-sm text-muted">{category.published ? "Visible on the website" : "Hidden"}</span>
             </span>
-            <span className="text-sm font-bold">Edit</span>
+            <span className="text-sm font-bold">{form.id === category.id ? "Editing" : "Edit"}</span>
           </button>
         ))}
       </div>

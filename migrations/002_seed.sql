@@ -3,10 +3,10 @@ insert into settings (
   address, directions, map_lat, map_lng, hours, quotation_terms
 ) values (
   1,
-  'Profield Branding',
-  'Your branding and printing partner in Jane Furse',
-  'Profield Branding designs, prints and finishes branding work for businesses, events and organisations in Jane Furse. From a shop sign to flyers, stickers and PVC banners, the work is handled from the first design through to a finished piece ready for collection.',
-  'Customers deal with one local team for design and production. Standard print jobs can be priced on the website, and custom signs, boards and branding jobs are quoted after Profield reviews the brief. The shop is on Jane Furse Main Road at JPI Business Park.',
+  'Profield Company Branding',
+  'Your Brand. Our Passion.',
+  'Profield Company Branding is a South African branding, signage and printing company providing professional visual branding solutions to businesses, mining companies, corporate organisations, government institutions and individuals. Our objective is to help clients build strong, recognisable brand identities through quality workmanship, creative designs and professional installations.',
+  'Customised branding solutions; high-quality materials and workmanship; competitive pricing; corporate, commercial and industrial branding; comprehensive service from design to production and installation; commitment to customer satisfaction.',
   '079 889 6095',
   '013 170 5199',
   '27798896095',
@@ -15,8 +15,8 @@ insert into settings (
   'Find Shop No. 6 inside JPI Business Park on Jane Furse Main Road, also listed as Mashadi Road. Call or WhatsApp 079 889 6095 when you arrive.',
   -24.758479,
   29.853594,
-  E'Monday to Friday: 08:00–17:00\nSaturday: 08:00–13:00\nSunday: Closed',
-  'This quotation is an estimate based on the options selected. Final artwork, installation, delivery and any change to size or quantity are confirmed by Profield Branding before production. Prices are in South African rand. A quotation does not reserve production time until Profield confirms the order.'
+  E'Monday to Friday: 08:00–17:00\nSaturday: By appointment\nSunday and public holidays: Closed',
+  'Quotations are valid for 14 days. A 70% deposit is required before production commences. The remaining 30% is payable before collection, delivery or installation, unless otherwise agreed in writing. Production commences upon receipt of the deposit and approval of artwork. Delivery and installation charges are quoted separately where applicable. Custom-made and personalised products cannot be returned for a change of mind, subject to applicable consumer protection laws. Additional artwork changes may attract additional charges. Corporate clients with approved credit facilities may qualify for alternative payment arrangements. This quotation is based on the options selected. Prices are in South African rand. A quotation does not reserve production time until Profield Company Branding confirms the order.'
 ) on conflict (id) do nothing;
 
 insert into categories (slug, name, summary, image_path, sort_order, published) values

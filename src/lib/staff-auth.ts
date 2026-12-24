@@ -6,16 +6,21 @@ const scrypt = promisify(scryptCallback);
 const cookieName = "profield_staff";
 const sessionSeconds = 60 * 60 * 12;
 
+export type StaffRole = "admin" | "employee";
+
 type StaffAccount = {
   email: string;
   password_hash: string;
   display_name: string;
+  role: StaffRole;
+  password_set: boolean;
 };
 
 export type StaffSession = {
   verified: boolean;
   name: string;
   email: string;
+  role: StaffRole | "";
 };
 
 function authSecret(): string {
@@ -55,7 +60,7 @@ async function passwordMatches(password: string, stored: string): Promise<boolea
 }
 
 export async function readStaffSession(headers: Headers): Promise<StaffSession> {
-  const empty = { verified: false, name: "", email: "" };
+  const empty = { verified: false, name: "", email: "", role: "" as const };
   if (authSecret() === "") return empty;
   const token = readCookie(headers);
   const lastDot = token.lastIndexOf(".");
@@ -71,25 +76,54 @@ export async function readStaffSession(headers: Headers): Promise<StaffSession> 
   const email = payload.slice(0, split);
   const expiresAt = Number(payload.slice(split + 1));
   if (!email || !Number.isFinite(expiresAt) || expiresAt < Date.now() / 1000) return empty;
-  const rows = await sql<{ display_name: string }>(
-    "select display_name from staff_accounts where email = $1",
+  const rows = await sql<{ display_name: string; role: StaffRole }>(
+    "select display_name, role from staff_accounts where email = $1",
     [email],
   );
   if (!rows[0]) return empty;
-  return { verified: true, name: rows[0].display_name, email };
+  const role = rows[0].role === "admin" ? "admin" : "employee";
+  return { verified: true, name: rows[0].display_name, email, role };
+}
+
+export async function staffNeedsPassword(email: string): Promise<boolean> {
+  const normalized = email.trim().toLowerCase();
+  const rows = await sql<{ password_set: boolean }>(
+    "select password_set from staff_accounts where email = $1",
+    [normalized],
+  );
+  return Boolean(rows[0] && rows[0].password_set === false);
 }
 
 export async function signInStaff(email: string, password: string): Promise<string | null> {
   if (authSecret() === "") return null;
   const normalized = email.trim().toLowerCase();
   const rows = await sql<StaffAccount>(
-    "select email, password_hash, display_name from staff_accounts where email = $1",
+    "select email, password_hash, display_name, role, password_set from staff_accounts where email = $1",
     [normalized],
   );
   const account = rows[0];
-  if (!account || !(await passwordMatches(password, account.password_hash))) return null;
+  if (!account || account.password_set === false || !(await passwordMatches(password, account.password_hash))) return null;
+  return sessionToken(account.email);
+}
+
+export async function setFirstPassword(email: string, password: string): Promise<string | null> {
+  if (authSecret() === "") return null;
+  const normalized = email.trim().toLowerCase();
+  const passwordHash = await hashPassword(password);
+  const rows = await sql<{ email: string }>(
+    `update staff_accounts
+     set password_hash = $2, password_set = true
+     where email = $1 and password_set = false
+     returning email`,
+    [normalized, passwordHash],
+  );
+  if (!rows[0]) return null;
+  return sessionToken(rows[0].email);
+}
+
+function sessionToken(email: string): string {
   const expiresAt = Math.floor(Date.now() / 1000) + sessionSeconds;
-  return cookieValue(account.email, expiresAt);
+  return cookieValue(email, expiresAt);
 }
 
 export function staffCookie(token: string): string {

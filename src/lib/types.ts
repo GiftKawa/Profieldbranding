@@ -1,4 +1,5 @@
 export type QuoteMode = "instant" | "enquiry";
+export type AnswerKind = "single" | "quantity" | "multi";
 
 export type Settings = {
   business_name: string;
@@ -15,6 +16,22 @@ export type Settings = {
   map_lng: number;
   hours: string;
   quotation_terms: string;
+  bank_name: string;
+  account_name: string;
+  account_number: string;
+  branch_code: string;
+  account_type: string;
+  banking_note: string;
+};
+
+export type QuoteLine = {
+  serviceId: number;
+  serviceName: string;
+  categoryName: string;
+  quoteMode: QuoteMode;
+  selections: { question: string; choice: string; price: string }[];
+  total: string;
+  priced: boolean;
 };
 
 export type Category = {
@@ -27,12 +44,22 @@ export type Category = {
   published: boolean;
 };
 
+export type ChoiceSize = {
+  id: number;
+  choice_id: number;
+  label: string;
+  price_delta: string;
+  sort_order: number;
+};
+
 export type Choice = {
   id: number;
   question_id: number;
   label: string;
   price_delta: string;
   sort_order: number;
+  ask_quantity: boolean;
+  sizes: ChoiceSize[];
 };
 
 export type Question = {
@@ -41,6 +68,7 @@ export type Question = {
   prompt: string;
   help_text: string;
   sort_order: number;
+  answer_kind: AnswerKind;
   choices: Choice[];
 };
 
@@ -85,6 +113,9 @@ export type Quotation = {
   customer_email: string;
   notes: string;
   terms: string;
+  items: QuoteLine[];
+  accepted_at: string | null;
+  accepted_by: string;
   created_at: string;
 };
 

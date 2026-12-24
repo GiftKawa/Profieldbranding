@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { formatDate, whatsappHref } from "@/lib/format";
+import { PhoneLink, WhatsAppLink } from "@/components/contact-links";
+import { formatDate } from "@/lib/format";
 import type { Enquiry } from "@/lib/types";
 
 export function AdminEnquiries({ enquiries }: { enquiries: Enquiry[] }) {
@@ -33,7 +34,7 @@ export function AdminEnquiries({ enquiries }: { enquiries: Enquiry[] }) {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="font-bold">{enquiry.customer_name}</p>
-              <p className="text-sm text-muted">{enquiry.customer_phone}{enquiry.customer_email ? ` · ${enquiry.customer_email}` : ""}</p>
+              <p className="text-sm text-muted"><PhoneLink phone={enquiry.customer_phone} />{enquiry.customer_email ? ` · ${enquiry.customer_email}` : ""}</p>
               <p className="text-sm text-muted">{enquiry.service_name || "General enquiry"} · {formatDate(enquiry.created_at)}</p>
             </div>
             <span className="rounded-full bg-paper-2 px-3 py-1 text-xs font-bold">{enquiry.status === "new" ? "New" : "Responded"}</span>
@@ -50,14 +51,12 @@ export function AdminEnquiries({ enquiries }: { enquiries: Enquiry[] }) {
           </label>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" className="btn btn-primary min-h-10 text-sm" onClick={() => void respond(enquiry.id)}>Save response</button>
-            <a
-              className="btn btn-line min-h-10 text-sm"
-              href={whatsappHref(enquiry.customer_phone, drafts[enquiry.id] || enquiry.response || `Hello ${enquiry.customer_name}, thank you for contacting Profield Branding.`)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Reply on WhatsApp
-            </a>
+            <WhatsAppLink
+              whatsapp={enquiry.customer_phone}
+              label="Reply on WhatsApp"
+              text={drafts[enquiry.id] || enquiry.response || `Hello ${enquiry.customer_name}, thank you for contacting Profield Company Branding.`}
+              className="btn btn-whatsapp min-h-10 text-sm"
+            />
           </div>
         </article>
       ))}

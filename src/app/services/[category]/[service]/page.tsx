@@ -13,7 +13,7 @@ async function ServicePage({ params }: { params: Promise<{ category: string; ser
 
   return (
     <main className="wrap py-12">
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-red">{service.category_name}</p>
+      <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">{service.category_name}</p>
       <h1 className="display mt-2 text-4xl">{service.name}</h1>
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="relative aspect-[4/3] overflow-hidden rounded-[22px]">
@@ -29,9 +29,16 @@ async function ServicePage({ params }: { params: Promise<{ category: string; ser
                   <li key={question.id} className="card p-4">
                     <p className="font-bold">{question.prompt}</p>
                     {question.help_text ? <p className="mt-1 text-sm text-muted">{question.help_text}</p> : null}
-                    <p className="mt-2 text-sm">
-                      {question.choices.map((choice) => `${choice.label}${Number(choice.price_delta) ? ` · ${money(choice.price_delta)}` : ""}`).join("  ·  ")}
-                    </p>
+                    {question.answer_kind === "quantity" ? (
+                      <p className="mt-2 text-sm">Enter how many on the quotation.</p>
+                    ) : (
+                      <p className="mt-2 text-sm">
+                        {question.choices.map((choice) => {
+                          const sizes = choice.sizes.length ? ` (${choice.sizes.map((size) => size.label).join(", ")})` : "";
+                          return `${choice.label}${sizes}${Number(choice.price_delta) ? ` · ${money(choice.price_delta)}` : ""}`;
+                        }).join("  ·  ")}
+                      </p>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -40,7 +47,7 @@ async function ServicePage({ params }: { params: Promise<{ category: string; ser
           <div className="mt-6 flex flex-wrap gap-3">
             {service.quote_mode === "instant" ? (
               <Link href={`/quote?service=${service.slug}`} className="btn btn-primary">
-                Instant Quote · from {money(startingPrice(service))}
+                {startingPrice(service) > 0 ? `Instant Quote · from ${money(startingPrice(service))}` : "Get a quotation"}
               </Link>
             ) : (
               <Link href={`/enquiry?service=${service.slug}`} className="btn btn-primary">
