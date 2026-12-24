@@ -17,7 +17,7 @@ export function BankingDetails({ settings, quoteNumber }: { settings: Settings; 
         </dl>
       ) : (
         <p className="mt-2 text-sm leading-6 text-muted">
-          Banking details will be confirmed by Profield Branding. Use {quoteNumber} as the payment reference once those details are supplied.
+          Banking details will be confirmed by Profield Company Branding. Use {quoteNumber} as the payment reference once those details are supplied.
         </p>
       )}
     </section>

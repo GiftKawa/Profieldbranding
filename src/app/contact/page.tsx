@@ -26,7 +26,7 @@ async function ContactPage() {
           </div>
           <div>
             <p className="font-bold">Facebook</p>
-            <a href="https://www.facebook.com/profile.php?id=100067460181052" target="_blank" rel="noreferrer">Profield Branding on Facebook</a>
+            <a href="https://www.facebook.com/profile.php?id=100067460181052" target="_blank" rel="noreferrer">Profield Company Branding on Facebook</a>
           </div>
           <div>
             <p className="font-bold">Opening hours</p>
@@ -42,7 +42,7 @@ async function ContactPage() {
           </div>
         </div>
         <div className="overflow-hidden rounded-[22px] border border-line">
-          <iframe title="Map of Profield Branding" src={mapSrc} className="h-[420px] w-full border-0" loading="lazy" />
+          <iframe title="Map of Profield Company Branding" src={mapSrc} className="h-[420px] w-full border-0" loading="lazy" />
         </div>
       </div>
     </main>

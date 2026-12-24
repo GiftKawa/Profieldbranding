@@ -54,7 +54,7 @@ export function AdminEnquiries({ enquiries }: { enquiries: Enquiry[] }) {
             <WhatsAppLink
               whatsapp={enquiry.customer_phone}
               label="Reply on WhatsApp"
-              text={drafts[enquiry.id] || enquiry.response || `Hello ${enquiry.customer_name}, thank you for contacting Profield Branding.`}
+              text={drafts[enquiry.id] || enquiry.response || `Hello ${enquiry.customer_name}, thank you for contacting Profield Company Branding.`}
               className="btn btn-whatsapp min-h-10 text-sm"
             />
           </div>

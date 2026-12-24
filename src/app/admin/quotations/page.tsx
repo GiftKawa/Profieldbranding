@@ -24,7 +24,7 @@ async function QuotationsAdmin() {
                 <WhatsAppLink
                   whatsapp={quote.customer_phone}
                   label="WhatsApp"
-                  text={`Hello ${quote.customer_name}, this is Profield Branding about quotation ${quote.quote_number}.`}
+                  text={`Hello ${quote.customer_name}, this is Profield Company Branding about quotation ${quote.quote_number}.`}
                   className="btn btn-whatsapp min-h-10 text-sm"
                 />
                 <Link href={`/quotations/${quote.public_token}`} className="btn btn-line min-h-10 text-sm">Open</Link>

@@ -16,8 +16,8 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Profield Branding | Jane Furse",
-  description: "Branding, signs, banners and printing from Profield Branding in Jane Furse.",
+  title: "Profield Company Branding | Jane Furse",
+  description: "Branding, signage and printing from Profield Company Branding in Jane Furse.",
 };
 
 async function Chrome({ children }: { children: React.ReactNode }) {

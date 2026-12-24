@@ -96,11 +96,15 @@ async function HomePage() {
             <Photo src="/images/about-team.jpg" alt="Finishing a printed signboard" className="object-cover" sizes="(max-width: 768px) 100vw, 50vw" />
           </div>
           <div>
-            <p className="text-sm font-bold uppercase tracking-[0.16em] text-white/90">About Profield</p>
-            <h2 className="display mt-2 text-3xl">A local branding and print shop</h2>
+            <p className="text-sm font-bold uppercase tracking-[0.16em] text-white/90">About us</p>
+            <h2 className="display mt-2 text-3xl">Branding, signage and printing</h2>
             <p className="mt-4 leading-7 text-white/80">{settings.about}</p>
-            <p className="mt-3 leading-7 text-white/80">{settings.difference}</p>
-            <Link href="/about" className="btn btn-ghost mt-6">About Profield</Link>
+            <ul className="mt-4 list-disc space-y-1 pl-5 leading-7 text-white/80">
+              {settings.difference.split(";").map((item) => item.trim()).filter(Boolean).map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <Link href="/about" className="btn btn-ghost mt-6">About us</Link>
           </div>
         </div>
       </section>
@@ -125,7 +129,7 @@ async function HomePage() {
             </p>
           </div>
           <div className="overflow-hidden rounded-[22px] border border-line">
-            <iframe title="Map of Profield Branding in Jane Furse" src={mapSrc} className="h-[360px] w-full border-0" loading="lazy" />
+            <iframe title="Map of Profield Company Branding in Jane Furse" src={mapSrc} className="h-[360px] w-full border-0" loading="lazy" />
           </div>
         </div>
       </section>
