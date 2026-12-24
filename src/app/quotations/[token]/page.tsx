@@ -28,7 +28,7 @@ async function QuotationPage({ params }: { params: Promise<{ token: string }> })
           <p className="text-sm text-muted">{formatDate(quote.created_at)}</p>
         </div>
         {quote.accepted_at ? <p className="mt-3 text-sm font-bold">Accepted on {formatDate(quote.accepted_at)}</p> : null}
-        <Image src="/images/profield-logo.png" alt={settings.business_name} width={180} height={66} className="mt-4 h-14 w-auto" />
+        <Image src="/images/profield-logo.png" alt={settings.business_name} width={180} height={66} className="quote-logo mt-4" />
         <p className="text-sm text-muted">{settings.address}</p>
         <p className="mt-2 text-sm"><PhoneLink phone={settings.phone} /></p>
         {settings.phone_alt ? <p className="text-sm"><PhoneLink phone={settings.phone_alt} /></p> : null}
