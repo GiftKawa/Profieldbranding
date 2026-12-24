@@ -8,11 +8,13 @@ async function ContactPage() {
   const directions = `https://www.openstreetmap.org/directions?to=${settings.map_lat}%2C${settings.map_lng}`;
 
   return (
-    <main className="wrap py-12">
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Contact</p>
-      <h1 className="display mt-2 text-4xl">Talk to Profield</h1>
+    <main className="wrap py-12 md:py-16">
+      <div data-reveal>
+        <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Contact</p>
+        <h1 className="display mt-2 text-4xl md:text-5xl">Talk to Profield</h1>
+      </div>
       <div className="mt-8 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-        <div className="card space-y-4 p-5">
+        <div className="card space-y-4 p-5" data-reveal>
           <div>
             <p className="font-bold">WhatsApp</p>
             <div className="mt-2">
@@ -41,7 +43,7 @@ async function ContactPage() {
             <a className="btn btn-line mt-4" href={directions} target="_blank" rel="noreferrer">Get directions</a>
           </div>
         </div>
-        <div className="overflow-hidden rounded-[22px] border border-line">
+        <div className="overflow-hidden rounded-[22px] border border-line" data-reveal style={{ ["--reveal-delay" as string]: "90ms" }}>
           <iframe title="Map of Profield Company Branding" src={mapSrc} className="h-[420px] w-full border-0" loading="lazy" />
         </div>
       </div>

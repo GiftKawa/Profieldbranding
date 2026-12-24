@@ -29,10 +29,13 @@ export function PortfolioGallery({ categories, items }: { categories: Category[]
           </button>
         ))}
       </div>
+      {visible.length === 0 ? (
+        <p className="mt-8 text-sm text-muted">No photos in this category yet.</p>
+      ) : null}
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {visible.map((item) => (
-          <figure key={item.id} className="card">
-            <div className="relative aspect-[4/3]">
+        {visible.map((item, index) => (
+          <figure key={item.id} className="card" data-reveal style={{ ["--reveal-delay" as string]: `${Math.min(index, 5) * 60}ms` }}>
+            <div className="card-media relative aspect-[4/3]">
               <Photo src={item.image_path} alt={item.title} className="object-cover" />
             </div>
             <figcaption className="px-4 py-3">

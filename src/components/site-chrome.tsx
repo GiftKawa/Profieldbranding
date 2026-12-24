@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { MobileQuoteBar } from "@/components/mobile-quote-bar";
+import { ScrollMotion } from "@/components/scroll-motion";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { Settings } from "@/lib/types";
@@ -15,9 +16,10 @@ export function SiteChrome({ settings, children }: { settings: Settings; childre
   return (
     <>
       <SiteHeader businessName={settings.business_name} />
-      <div className="flex-1 pb-20 lg:pb-0">{children}</div>
+      <div key={pathname} className="site-main flex-1 pb-20 lg:pb-0">{children}</div>
       <SiteFooter settings={settings} />
       <MobileQuoteBar />
+      <ScrollMotion />
     </>
   );
 }
