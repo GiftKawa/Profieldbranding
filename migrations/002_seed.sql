@@ -13,8 +13,8 @@ insert into settings (
   '',
   'Shop No. 6, JPI Business Park, Jane Furse Main Road, Jane Furse, 1085',
   'Find Shop No. 6 inside JPI Business Park on Jane Furse Main Road, also listed as Mashadi Road. Call or WhatsApp 079 889 6095 when you arrive.',
-  -24.758479,
-  29.853594,
+  -24.7584991,
+  29.8534889,
   E'Monday to Friday: 08:00–17:00\nSaturday: By appointment\nSunday and public holidays: Closed',
   'Quotations are valid for 14 days. A 70% deposit is required before production commences. The remaining 30% is payable before collection, delivery or installation, unless otherwise agreed in writing. Production commences upon receipt of the deposit and approval of artwork. Delivery and installation charges are quoted separately where applicable. Custom-made and personalised products cannot be returned for a change of mind, subject to applicable consumer protection laws. Additional artwork changes may attract additional charges. Corporate clients with approved credit facilities may qualify for alternative payment arrangements. This quotation is based on the options selected. Prices are in South African rand. A quotation does not reserve production time until Profield Company Branding confirms the order.'
 ) on conflict (id) do nothing;

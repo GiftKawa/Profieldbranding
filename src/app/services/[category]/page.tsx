@@ -13,14 +13,16 @@ async function CategoryPage({ params }: { params: Promise<{ category: string }> 
   const services = await getServices({ publishedOnly: true, categorySlug: slug });
 
   return (
-    <main className="wrap py-12">
-      <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Services</p>
-      <h1 className="display mt-2 text-4xl">{category.name}</h1>
-      <p className="mt-3 max-w-2xl text-muted">{category.summary}</p>
+    <main className="wrap py-12 md:py-16">
+      <div data-reveal suppressHydrationWarning>
+        <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue">Services</p>
+        <h1 className="display mt-2 text-4xl md:text-5xl">{category.name}</h1>
+        <p className="mt-3 max-w-2xl text-muted">{category.summary}</p>
+      </div>
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {services.map((service) => (
-          <Link key={service.id} href={`/services/${category.slug}/${service.slug}`} className="card no-underline md:grid md:grid-cols-[180px_1fr]">
-            <div className="relative aspect-[4/3] md:aspect-auto md:min-h-full">
+        {services.map((service, index) => (
+          <Link key={service.id} href={`/services/${category.slug}/${service.slug}`} className="card no-underline md:grid md:grid-cols-[180px_1fr]" data-reveal suppressHydrationWarning style={{ ["--reveal-delay" as string]: `${Math.min(index, 5) * 70}ms` }}>
+            <div className="card-media relative aspect-[4/3] md:aspect-auto md:min-h-full">
               <Photo src={service.image_path} alt={service.name} className="object-cover" />
             </div>
             <div className="p-4">
