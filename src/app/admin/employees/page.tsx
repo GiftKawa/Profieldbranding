@@ -11,7 +11,7 @@ async function EmployeesAdmin() {
   return (
     <main>
       <h1 className="display text-3xl">Staff</h1>
-      <p className="mt-2 text-muted">Add staff. They choose their password the first time they sign in.</p>
+      <p className="mt-2 text-muted">Add staff and send them an email invite. They set a password from that link, and can use Forgot password on the staff sign-in page later.</p>
       <div className="mt-6">
         <AdminEmployees employees={employees} currentEmail={session.email} />
       </div>

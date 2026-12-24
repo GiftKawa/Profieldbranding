@@ -2,7 +2,8 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { hashPassword, readStaffSession, type StaffRole } from "@/lib/staff-auth";
 import { randomBytes } from "node:crypto";
 import { sql } from "@/lib/db";
-import { cleanText } from "@/lib/validation";
+import { sendStaffInvite } from "@/lib/staff-tokens";
+import { cleanText, isEmail } from "@/lib/validation";
 
 type EmployeeRow = {
   id: number;
@@ -35,7 +36,7 @@ export async function POST(request: Request) {
   const email = cleanText(body?.email, 120).toLowerCase();
   const displayName = cleanText(body?.displayName, 80);
   const role = readRole(body?.role);
-  if (!email.includes("@") || displayName.length < 2) {
+  if (!isEmail(email) || displayName.length < 2) {
     return Response.json({ error: "Add a name and email." }, { status: 400 });
   }
   const existing = await sql<{ id: number }>("select id from staff_accounts where email = $1", [email]);
@@ -46,6 +47,19 @@ export async function POST(request: Request) {
      values ($1, $2, $3, $4, false)`,
     [email, passwordHash, displayName, role],
   );
+  try {
+    await sendStaffInvite({
+      email,
+      name: displayName,
+      role,
+      origin: new URL(request.url).origin,
+    });
+  } catch {
+    return Response.json({
+      ok: true,
+      warning: "The staff account was added, but the invite email could not be sent. Use Resend invite.",
+    });
+  }
   return Response.json({ ok: true });
 }
 
@@ -71,6 +85,7 @@ export async function DELETE(request: Request) {
       return Response.json({ error: "Keep at least one admin account." }, { status: 400 });
     }
   }
+  await sql("delete from staff_auth_tokens where email = $1", [account.email]);
   await sql("delete from staff_accounts where id = $1", [id]);
   return Response.json({ ok: true });
 }

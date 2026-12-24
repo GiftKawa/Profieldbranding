@@ -106,14 +106,14 @@ export async function signInStaff(email: string, password: string): Promise<stri
   return sessionToken(account.email);
 }
 
-export async function setFirstPassword(email: string, password: string): Promise<string | null> {
+export async function setStaffPassword(email: string, password: string): Promise<string | null> {
   if (authSecret() === "") return null;
   const normalized = email.trim().toLowerCase();
   const passwordHash = await hashPassword(password);
   const rows = await sql<{ email: string }>(
     `update staff_accounts
      set password_hash = $2, password_set = true
-     where email = $1 and password_set = false
+     where email = $1
      returning email`,
     [normalized, passwordHash],
   );

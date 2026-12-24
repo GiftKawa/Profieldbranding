@@ -7,8 +7,8 @@ export function StaffLogin() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
-  const [needsPassword, setNeedsPassword] = useState(false);
+  const [forgot, setForgot] = useState(false);
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -16,19 +16,21 @@ export function StaffLogin() {
     event.preventDefault();
     setPending(true);
     setError("");
-    if (needsPassword) {
-      const response = await fetch("/api/admin/password", {
+    setNotice("");
+
+    if (forgot) {
+      const response = await fetch("/api/admin/forgot-password", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password, confirm }),
+        body: JSON.stringify({ email }),
       });
-      const data = (await response.json()) as { error?: string };
+      const data = (await response.json()) as { error?: string; message?: string };
       setPending(false);
       if (!response.ok) {
-        setError(data.error ?? "Could not save that password.");
+        setError(data.error ?? "Could not send that email.");
         return;
       }
-      router.refresh();
+      setNotice(data.message ?? "If that staff email is registered, a password email has been sent.");
       return;
     }
 
@@ -37,12 +39,11 @@ export function StaffLogin() {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
-    const data = (await response.json()) as { error?: string; needsPassword?: boolean };
+    const data = (await response.json()) as { error?: string; needsInvite?: boolean; message?: string };
     setPending(false);
-    if (data.needsPassword) {
-      setNeedsPassword(true);
+    if (data.needsInvite) {
+      setNotice(data.message ?? "Check your email for the invite link to set your password and sign in.");
       setPassword("");
-      setConfirm("");
       return;
     }
     if (!response.ok) {
@@ -54,11 +55,11 @@ export function StaffLogin() {
 
   return (
     <main className="mx-auto max-w-md px-4 py-16">
-      <h1 className="display text-3xl">{needsPassword ? "Set your password" : "Staff sign in"}</h1>
+      <h1 className="display text-3xl">{forgot ? "Forgot password" : "Staff sign in"}</h1>
       <p className="mt-3 leading-7 text-muted">
-        {needsPassword
-          ? "This is your first sign-in. Choose a password for this account."
-          : "Sign in to accept quotations, reply to enquiries, or manage the website."}
+        {forgot
+          ? "Enter your staff email. If the account is registered, we will send a link to set a new password."
+          : "Sign in to accept quotations, reply to enquiries, or manage the website. New staff set a password from the invite email."}
       </p>
       <form className="card mt-6 grid gap-4 p-5" onSubmit={(event) => void submit(event)}>
         <label className="field">
@@ -67,14 +68,11 @@ export function StaffLogin() {
             type="email"
             autoComplete="username"
             value={email}
-            onChange={(event) => {
-              setEmail(event.target.value);
-              setNeedsPassword(false);
-            }}
+            onChange={(event) => setEmail(event.target.value)}
             required
           />
         </label>
-        {needsPassword ? null : (
+        {forgot ? null : (
           <label className="field">
             Password
             <input
@@ -85,35 +83,22 @@ export function StaffLogin() {
             />
           </label>
         )}
-        {needsPassword ? (
-          <>
-            <label className="field">
-              New password
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                minLength={8}
-                required
-              />
-            </label>
-            <label className="field">
-              Confirm password
-              <input
-                type="password"
-                autoComplete="new-password"
-                value={confirm}
-                onChange={(event) => setConfirm(event.target.value)}
-                minLength={8}
-                required
-              />
-            </label>
-          </>
-        ) : null}
         {error ? <p className="text-sm font-semibold text-red" role="alert">{error}</p> : null}
+        {notice ? <p className="text-sm font-semibold" role="status">{notice}</p> : null}
         <button className="btn btn-primary" type="submit" disabled={pending}>
-          {pending ? "Please wait…" : needsPassword ? "Save password and sign in" : "Sign in"}
+          {pending ? "Please wait…" : forgot ? "Send password email" : "Sign in"}
+        </button>
+        <button
+          className="text-left text-sm font-bold text-red"
+          type="button"
+          onClick={() => {
+            setForgot((value) => !value);
+            setError("");
+            setNotice("");
+            setPassword("");
+          }}
+        >
+          {forgot ? "Back to sign in" : "Forgot password"}
         </button>
       </form>
     </main>
