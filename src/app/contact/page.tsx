@@ -1,11 +1,11 @@
 import { LinkedDirections, PhoneLink, WhatsAppLink } from "@/components/contact-links";
+import { GoogleStoreMap } from "@/components/google-store-map";
 import { PageFrame } from "@/components/page-frame";
 import { getSettings } from "@/lib/catalog";
 
 async function ContactPage() {
   const settings = await getSettings();
-  const mapSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${settings.map_lng - 0.02}%2C${settings.map_lat - 0.015}%2C${settings.map_lng + 0.02}%2C${settings.map_lat + 0.015}&layer=mapnik&marker=${settings.map_lat}%2C${settings.map_lng}`;
-  const directions = `https://www.openstreetmap.org/directions?to=${settings.map_lat}%2C${settings.map_lng}`;
+  const directions = `https://www.google.com/maps/dir/?api=1&destination=${settings.map_lat},${settings.map_lng}`;
 
   return (
     <main className="wrap py-12 md:py-16">
@@ -44,7 +44,7 @@ async function ContactPage() {
           </div>
         </div>
         <div className="relative min-h-[420px] overflow-hidden rounded-[22px] border border-line" data-reveal suppressHydrationWarning style={{ ["--reveal-delay" as string]: "90ms" }}>
-          <iframe title="Map of Profield Company Branding" src={mapSrc} className="absolute inset-0 h-full w-full border-0" loading="lazy" />
+          <GoogleStoreMap lat={settings.map_lat} lng={settings.map_lng} />
         </div>
       </div>
     </main>
