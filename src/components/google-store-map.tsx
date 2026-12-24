@@ -2,6 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 
+type MapsListener = { remove: () => void };
+
+type GoogleMapInstance = {
+  addListener: (eventName: string, handler: () => void) => MapsListener;
+};
+
+type GoogleMarkerInstance = {
+  addListener: (eventName: string, handler: () => void) => MapsListener;
+};
+
 type GoogleMaps = {
   Map: new (
     element: HTMLElement,
@@ -11,13 +21,15 @@ type GoogleMaps = {
       mapTypeControl: boolean;
       streetViewControl: boolean;
       fullscreenControl: boolean;
+      clickableIcons: boolean;
     },
-  ) => unknown;
+  ) => GoogleMapInstance;
   Marker: new (options: {
     map: unknown;
     position: { lat: number; lng: number };
     title: string;
-  }) => unknown;
+    cursor: string;
+  }) => GoogleMarkerInstance;
 };
 
 declare global {
@@ -48,10 +60,15 @@ function loadGoogleMaps(key: string) {
   return mapsLoader;
 }
 
+function directionsUrl(lat: number, lng: number) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+}
+
 export function GoogleStoreMap({ lat, lng }: { lat: number; lng: number }) {
   const mapNode = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const key = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+  const directions = directionsUrl(lat, lng);
 
   useEffect(() => {
     const node = mapNode.current;
@@ -60,6 +77,7 @@ export function GoogleStoreMap({ lat, lng }: { lat: number; lng: number }) {
       return;
     }
     let cancelled = false;
+    const listeners: MapsListener[] = [];
     loadGoogleMaps(key)
       .then(() => {
         if (cancelled || !window.google?.maps) return;
@@ -70,30 +88,44 @@ export function GoogleStoreMap({ lat, lng }: { lat: number; lng: number }) {
           mapTypeControl: false,
           streetViewControl: false,
           fullscreenControl: true,
+          clickableIcons: false,
         });
-        new window.google.maps.Marker({
+        const marker = new window.google.maps.Marker({
           map,
           position,
-          title: "Profield Company Branding",
+          title: "Get directions to Profield Company Branding",
+          cursor: "pointer",
         });
+        const openDirections = () => {
+          window.open(directionsUrl(lat, lng), "_blank", "noopener,noreferrer");
+        };
+        listeners.push(map.addListener("click", openDirections));
+        listeners.push(marker.addListener("click", openDirections));
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
       });
     return () => {
       cancelled = true;
+      for (const listener of listeners) listener.remove();
     };
   }, [key, lat, lng]);
 
-  const mapsLink = `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
-
   return (
     <div className="absolute inset-0">
-      <div ref={mapNode} className="h-full w-full" role="application" aria-label="Map of Profield Company Branding in Jane Furse" />
+      <div ref={mapNode} className="h-full w-full cursor-pointer" role="application" aria-label="Map of Profield Company Branding in Jane Furse. Click the map to get directions." />
+      <a
+        className="btn btn-line absolute top-3 left-3 z-10 min-h-10 bg-white text-sm shadow"
+        href={directions}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Get directions
+      </a>
       {failed ? (
         <div className="absolute inset-0 grid place-items-center bg-paper-2 p-4 text-center text-sm">
-          <a className="font-bold text-blue" href={mapsLink} target="_blank" rel="noreferrer">
-            Open the store location in Google Maps
+          <a className="font-bold text-blue" href={directions} target="_blank" rel="noreferrer">
+            Get directions to the store in Google Maps
           </a>
         </div>
       ) : null}

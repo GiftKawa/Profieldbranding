@@ -56,11 +56,9 @@ export function StaffLogin() {
   return (
     <main className="mx-auto max-w-md px-4 py-16">
       <h1 className="display text-3xl">{forgot ? "Forgot password" : "Staff sign in"}</h1>
-      <p className="mt-3 leading-7 text-muted">
-        {forgot
-          ? "Enter your staff email. If the account is registered, we will send a link to set a new password."
-          : "Sign in to accept quotations, reply to enquiries, or manage the website. New staff set a password from the invite email."}
-      </p>
+      {forgot ? (
+        <p className="mt-3 leading-7 text-muted">Enter your email.</p>
+      ) : null}
       <form className="card mt-6 grid gap-4 p-5" onSubmit={(event) => void submit(event)}>
         <label className="field">
           Email
