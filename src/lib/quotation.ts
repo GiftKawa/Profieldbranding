@@ -1,4 +1,4 @@
-import type { QuoteLine, Quotation } from "./types";
+import type { Invoice, QuoteLine, Quotation } from "./types";
 
 export function quotationLines(quote: Quotation): QuoteLine[] {
   if (Array.isArray(quote.items) && quote.items.length > 0) return quote.items;
@@ -13,6 +13,11 @@ export function quotationLines(quote: Quotation): QuoteLine[] {
       priced: true,
     },
   ];
+}
+
+export function invoiceLines(invoice: Invoice): QuoteLine[] {
+  if (Array.isArray(invoice.items) && invoice.items.length > 0) return invoice.items;
+  return [];
 }
 
 export function hasBankingDetails(settings: {

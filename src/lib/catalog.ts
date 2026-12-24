@@ -5,6 +5,7 @@ import type {
   Choice,
   ChoiceSize,
   Enquiry,
+  Invoice,
   PortfolioItem,
   Question,
   Quotation,
@@ -177,6 +178,36 @@ export async function getQuotationById(id: number): Promise<Quotation | null> {
      from quotations where id = $1`,
     [id],
   );
+  return rows[0] ?? null;
+}
+
+const invoiceSelect = `
+  select id, public_token, invoice_number, quotation_id, quote_number, customer_name, customer_phone,
+         customer_email, items, total::text as total, notes, terms, sent_to, sent_at::text as sent_at,
+         sent_by, created_by, created_at::text as created_at
+  from invoices
+`;
+
+export async function getInvoices(): Promise<Invoice[]> {
+  await ready();
+  return sql<Invoice>(`${invoiceSelect} order by created_at desc`);
+}
+
+export async function getInvoiceById(id: number): Promise<Invoice | null> {
+  await ready();
+  const rows = await sql<Invoice>(`${invoiceSelect} where id = $1`, [id]);
+  return rows[0] ?? null;
+}
+
+export async function getInvoiceByToken(token: string): Promise<Invoice | null> {
+  await ready();
+  const rows = await sql<Invoice>(`${invoiceSelect} where public_token = $1`, [token]);
+  return rows[0] ?? null;
+}
+
+export async function getInvoiceByQuotation(quotationId: number): Promise<Invoice | null> {
+  await ready();
+  const rows = await sql<Invoice>(`${invoiceSelect} where quotation_id = $1`, [quotationId]);
   return rows[0] ?? null;
 }
 

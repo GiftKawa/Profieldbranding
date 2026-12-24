@@ -9,7 +9,7 @@ async function SettingsAdmin() {
   return (
     <main>
       <h1 className="display text-3xl">Settings</h1>
-      <p className="mt-2 text-muted">Business details, quotation terms, banking details and contact information.</p>
+      <p className="mt-2 text-muted">Business details, quotation terms, banking details, invoice sender and contact information.</p>
       <div className="mt-6">
         <AdminSettings settings={settings} />
       </div>

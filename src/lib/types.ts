@@ -22,6 +22,8 @@ export type Settings = {
   branch_code: string;
   account_type: string;
   banking_note: string;
+  invoice_from_email: string;
+  invoice_from_name: string;
 };
 
 export type QuoteLine = {
@@ -116,6 +118,26 @@ export type Quotation = {
   items: QuoteLine[];
   accepted_at: string | null;
   accepted_by: string;
+  created_at: string;
+};
+
+export type Invoice = {
+  id: number;
+  public_token: string;
+  invoice_number: string;
+  quotation_id: number;
+  quote_number: string;
+  customer_name: string;
+  customer_phone: string;
+  customer_email: string;
+  items: QuoteLine[];
+  total: string;
+  notes: string;
+  terms: string;
+  sent_to: string;
+  sent_at: string | null;
+  sent_by: string;
+  created_by: string;
   created_at: string;
 };
 
